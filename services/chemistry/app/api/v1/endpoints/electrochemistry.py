@@ -60,7 +60,8 @@ def calculate_galvanic_cell_potential(payload: GalvanicCellRequest):
             nernst_correction_volts=result.nernst_correction_volts
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+        status_422 = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", status.HTTP_422_UNPROCESSABLE_ENTITY)
+        raise HTTPException(status_code=status_422, detail=str(e))
 
 @router.post("/electrolysis", response_model=ElectrolysisResponse)
 def calculate_electrolysis(payload: ElectrolysisRequest):
@@ -89,4 +90,5 @@ def calculate_electrolysis(payload: ElectrolysisRequest):
             gas_volume_liters_stp=result.gas_volume_liters_stp
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+        status_422 = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", status.HTTP_422_UNPROCESSABLE_ENTITY)
+        raise HTTPException(status_code=status_422, detail=str(e))

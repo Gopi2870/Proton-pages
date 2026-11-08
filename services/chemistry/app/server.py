@@ -63,9 +63,11 @@ def create_app() -> FastAPI:
         return response
 
     # Exception Handlers
+    status_422 = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", status.HTTP_422_UNPROCESSABLE_ENTITY)
+
     @app.exception_handler(ChemistryEngineError)
     async def chemistry_engine_exception_handler(request: Request, exc: ChemistryEngineError):
-        status_code = status.HTTP_422_UNPROCESSABLE_ENTITY
+        status_code = status_422
         if "NOT_FOUND" in exc.code:
             status_code = status.HTTP_404_NOT_FOUND
 
@@ -83,7 +85,7 @@ def create_app() -> FastAPI:
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError):
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status_422,
             content={
                 "error": {
                     "code": "VALIDATION_ERROR",

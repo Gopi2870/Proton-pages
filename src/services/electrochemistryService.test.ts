@@ -8,6 +8,7 @@ describe('ElectrochemistryService Frontend Client', () => {
     expect(result.standard_potential_volts).toBeCloseTo(1.10, 1);
     expect(result.is_spontaneous).toBe(true);
     expect(result.standard_gibbs_free_energy_kj).toBeLessThan(0);
+    expect(result.electrons_transferred_n).toBe(2);
   });
 
   it('adjusts potential according to Nernst equation when concentrations vary', () => {
@@ -15,6 +16,25 @@ describe('ElectrochemistryService Frontend Client', () => {
     const dilutedAnode = ElectrochemistryService.calculateLocalGalvanicCell('Cu(2+)', 'Zn(2+)', 1.0, 0.01);
     // Diluting products increases forward cell voltage
     expect(dilutedAnode.cell_potential_volts).toBeGreaterThan(standard.cell_potential_volts);
+  });
+
+  it('calculates authentic galvanic cell for Silver-Copper couple with unequal electron count', () => {
+    const result = ElectrochemistryService.calculateLocalGalvanicCell('Ag+', 'Cu(2+)', 1.0, 1.0);
+    expect(result).toBeDefined();
+    // E°(Ag+) = +0.7996, E°(Cu2+) = +0.3419 => E°cell = 0.4577 V
+    expect(result.standard_potential_volts).toBeCloseTo(0.458, 2);
+    expect(result.electrons_transferred_n).toBe(2);
+    expect(result.is_spontaneous).toBe(true);
+  });
+
+  it('searches and finds half-reactions by formula or pair', () => {
+    const hrCu = ElectrochemistryService.findHalfReaction('Cu(2+)');
+    expect(hrCu).toBeDefined();
+    expect(hrCu?.potential_volts).toBeCloseTo(0.3419, 3);
+
+    const hrZn = ElectrochemistryService.findHalfReaction('Zn');
+    expect(hrZn).toBeDefined();
+    expect(hrZn?.potential_volts).toBeCloseTo(-0.7618, 3);
   });
 
   it('calculates Faraday electrolysis deposition mass', () => {

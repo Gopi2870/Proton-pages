@@ -58,7 +58,8 @@ def calculate_reaction_thermochemistry(payload: EquationThermoRequest):
             products_breakdown=result.products_breakdown
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+        status_422 = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", status.HTTP_422_UNPROCESSABLE_ENTITY)
+        raise HTTPException(status_code=status_422, detail=str(e))
 
 @router.post("/calculate-direct", response_model=ReactionThermochemistryResponse)
 def calculate_reaction_thermochemistry_direct(payload: DirectReactionThermoRequest):
@@ -85,7 +86,8 @@ def calculate_reaction_thermochemistry_direct(payload: DirectReactionThermoReque
             products_breakdown=result.products_breakdown
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+        status_422 = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", status.HTTP_422_UNPROCESSABLE_ENTITY)
+        raise HTTPException(status_code=status_422, detail=str(e))
 
 @router.post("/hess-solve", response_model=HessSolveResponse)
 def solve_hess_law(payload: HessSolveRequest):
@@ -93,6 +95,7 @@ def solve_hess_law(payload: HessSolveRequest):
     Solve Hess's Law additive pathway using Gaussian elimination on the stoichiometric matrix.
     Finds integer or fractional multipliers to synthesize the target reaction from intermediate steps.
     """
+    status_422 = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", status.HTTP_422_UNPROCESSABLE_ENTITY)
     try:
         intermediates = [
             {"equation": item.equation, "delta_h_kj": item.delta_h_kj}
@@ -101,7 +104,7 @@ def solve_hess_law(payload: HessSolveRequest):
         result = ThermoService.solve_hess_law(payload.target_equation, intermediates)
         if not result.is_solvable:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status_422,
                 detail=result.explanation
             )
         return HessSolveResponse(
@@ -121,4 +124,4 @@ def solve_hess_law(payload: HessSolveRequest):
             explanation=result.explanation
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+        raise HTTPException(status_code=status_422, detail=str(e))
