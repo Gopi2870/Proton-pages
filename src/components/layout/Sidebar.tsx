@@ -1,5 +1,7 @@
 import React from 'react';
 import { NavigationPath, UserProfile } from '../../types/navigation';
+import { useAuth } from '../../contexts/AuthContext';
+import { getRoleDisplayLabel } from '../../services/authService';
 
 interface SidebarProps {
   currentPath: NavigationPath;
@@ -20,7 +22,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen,
   onCloseMobile,
 }) => {
-  const scientificNavItems: { path: NavigationPath; label: string; icon: string; badge?: string; isLive?: boolean }[] = [
+  const { isAuthenticated, role, canAccessTeacher, canAccessAdmin, openAuthModal, logout } = useAuth();
+
+  const scientificNavItems: {
+    path: NavigationPath;
+    label: string;
+    icon: string;
+    badge?: string;
+    isLive?: boolean;
+    restricted?: boolean;
+  }[] = [
     { path: 'dashboard', label: 'Dashboard', icon: 'space_dashboard' },
     { path: 'explore', label: 'Explore', icon: 'explore' },
     { path: 'periodic-table', label: 'Periodic Table', icon: 'grid_view' },
@@ -32,9 +43,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { path: 'practice-and-quizzes', label: 'Practice & Quizzes', icon: 'quiz' },
     { path: 'assignments', label: 'Assignments', icon: 'assignment' },
     { path: 'progress-and-analytics', label: 'Progress & Analytics', icon: 'trending_up' },
-    { path: 'teacher-portal', label: 'Teacher & Faculty', icon: 'supervisor_account' },
-    { path: 'institution-portal', label: 'Institution Admin', icon: 'corporate_fare' },
+    {
+      path: 'teacher-portal',
+      label: 'Teacher & Faculty',
+      icon: 'supervisor_account',
+      restricted: !canAccessTeacher,
+      badge: !canAccessTeacher ? 'Faculty' : undefined,
+    },
+    {
+      path: 'institution-portal',
+      label: 'Institution Admin',
+      icon: 'corporate_fare',
+      restricted: !canAccessAdmin,
+      badge: !canAccessAdmin ? 'Admin' : undefined,
+    },
   ];
+
+  const visibleScientificItems = scientificNavItems.filter((item) => {
+    // Hide elevated portals for authenticated student/researcher accounts, while keeping visible with guard badge for guests
+    if (isAuthenticated && item.restricted) {
+      return false;
+    }
+    return true;
+  });
 
   const advancedToolNavItems: { path: NavigationPath; label: string; icon: string }[] = [
     { path: 'chemical-mixer', label: 'Chemical Mixer', icon: 'local_bar' },
@@ -112,7 +143,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
           <nav className="space-y-0.5">
-            {scientificNavItems.map((item) => {
+            {visibleScientificItems.map((item) => {
               const isActive = currentPath === item.path;
               return (
                 <button
@@ -261,6 +292,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
           <button
             onClick={() => {
+              onNavigate('profile');
+              onCloseMobile();
+            }}
+            type="button"
+            className={`w-full flex items-center ${
+              collapsed ? 'justify-center px-2 py-1.5' : 'gap-2.5 px-space-sm py-1.5'
+            } rounded-lg transition-colors ${
+              currentPath === 'profile'
+                ? 'bg-primary-container text-on-primary font-semibold'
+                : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+            }`}
+            title="Academic Profile"
+          >
+            <span className="material-symbols-outlined text-[18px]">person</span>
+            {!collapsed && (
+              <span className="font-label-md text-label-md">Academic Profile</span>
+            )}
+          </button>
+          <button
+            onClick={() => {
               onNavigate('settings-and-preferences');
               onCloseMobile();
             }}
@@ -283,7 +334,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             collapsed ? 'justify-center' : ''
           }`}
           onClick={() => {
-            onNavigate('settings-and-preferences');
+            if (!isAuthenticated) {
+              openAuthModal('login');
+            } else {
+              onNavigate('profile');
+            }
             onCloseMobile();
           }}
         >
@@ -299,12 +354,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {user.name}
                 </span>
                 <span className="font-body-sm text-body-sm text-on-surface-variant truncate">
-                  {user.role}
+                  {getRoleDisplayLabel(role)}
                 </span>
               </div>
-              <span className="material-symbols-outlined text-outline text-[18px] shrink-0">
-                unfold_more
-              </span>
+              {isAuthenticated ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    logout();
+                  }}
+                  className="p-1 rounded-lg text-outline hover:text-error hover:bg-surface-container-high transition-colors"
+                  title="Sign out"
+                >
+                  <span className="material-symbols-outlined text-[18px]">logout</span>
+                </button>
+              ) : (
+                <span className="material-symbols-outlined text-primary text-[18px] shrink-0">
+                  login
+                </span>
+              )}
             </>
           )}
         </div>

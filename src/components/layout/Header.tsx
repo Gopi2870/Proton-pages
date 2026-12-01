@@ -1,5 +1,7 @@
 import React from 'react';
 import { NavigationPath, UserProfile } from '../../types/navigation';
+import { useAuth } from '../../contexts/AuthContext';
+import { getRoleDisplayLabel } from '../../services/authService';
 
 interface HeaderProps {
   currentPath: NavigationPath;
@@ -9,6 +11,7 @@ interface HeaderProps {
   onOpenAiAsk: () => void;
   onOpenNotifications: () => void;
   onOpenSettings: () => void;
+  onOpenProfile?: () => void;
   onOpenMobileSidebar: () => void;
 }
 
@@ -20,8 +23,10 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenAiAsk,
   onOpenNotifications,
   onOpenSettings,
+  onOpenProfile,
   onOpenMobileSidebar,
 }) => {
+  const { isAuthenticated, role, openAuthModal, logout } = useAuth();
   const leftPaddingClass = collapsed ? 'lg:left-20' : 'lg:left-72';
 
   const formatPathBreadcrumb = (path: NavigationPath): string => {
@@ -68,6 +73,8 @@ export const Header: React.FC<HeaderProps> = ({
         return 'Documentation';
       case 'settings-and-preferences':
         return 'Preferences & Settings';
+      case 'profile':
+        return 'Academic Profile';
       case 'saved-formulas':
         return 'Saved Items';
       case 'recent-sessions':
@@ -162,14 +169,34 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </button>
 
-        {/* Profile Avatar trigger */}
-        <div className="flex items-center pl-2 ml-1 border-l border-surface-container-high">
+        {/* Auth & Profile Avatar trigger */}
+        <div className="flex items-center gap-2 pl-2 ml-1 border-l border-surface-container-high">
+          {!isAuthenticated ? (
+            <button
+              type="button"
+              onClick={() => openAuthModal('login')}
+              className="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-xs hover:opacity-95 transition-opacity flex items-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-[17px]">login</span>
+              <span className="hidden sm:inline">Sign In</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={logout}
+              className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold transition-colors"
+              title="Sign out"
+            >
+              <span className="material-symbols-outlined text-[16px]">logout</span>
+              <span>Sign Out</span>
+            </button>
+          )}
           <img
             alt={user.name}
-            onClick={onOpenSettings}
+            onClick={() => (onOpenProfile ? onOpenProfile() : onOpenSettings())}
             className="w-8 h-8 rounded-full object-cover cursor-pointer hover:ring-2 hover:ring-primary-container transition-all"
             src={user.avatarUrl}
-            title={`${user.name} (${user.role})`}
+            title={`${user.name} (${getRoleDisplayLabel(role)})`}
           />
         </div>
       </div>
