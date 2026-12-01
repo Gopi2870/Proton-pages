@@ -25,6 +25,7 @@ import { MassSpectrometryWorkstation } from '../components/chemistry/analytical/
 import { RadicalReactionNetworkWorkstation } from '../components/chemistry/kinetics/RadicalReactionNetworkWorkstation';
 import { AtmosphericAerosolWorkstation } from '../components/chemistry/atmospheric/AtmosphericAerosolWorkstation';
 import { ChemicalSafetyWorkstation } from '../components/chemistry/safety/ChemicalSafetyWorkstation';
+import { OrganometallicWorkstation } from '../components/chemistry/organometallic/OrganometallicWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -52,6 +53,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'radical-reactions'
     | 'atmospheric-aerosol'
     | 'chemical-safety'
+    | 'organometallic-catalysis'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -135,6 +137,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #19: Atmospheric Chemistry & Aerosol Microphysics'
                   : activeRig === 'chemical-safety'
                   ? 'Rig #20: Chemical Hazard & GHS Compatibility Matrix'
+                  : activeRig === 'organometallic-catalysis'
+                  ? 'Rig #21: Organometallic Catalysis & 18e Complex Builder'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -357,6 +361,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               GHS &amp; Safety Matrix
             </button>
+            <button
+              onClick={() => setActiveRig('organometallic-catalysis')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'organometallic-catalysis'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Organometallic Catalysis
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -373,7 +387,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'chemical-safety' ? (
+      {activeRig === 'organometallic-catalysis' ? (
+        <OrganometallicWorkstation />
+      ) : activeRig === 'chemical-safety' ? (
         <ChemicalSafetyWorkstation />
       ) : activeRig === 'atmospheric-aerosol' ? (
         <AtmosphericAerosolWorkstation />
