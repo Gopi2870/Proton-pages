@@ -31,6 +31,7 @@ import { BioinorganicWorkstation } from '../components/chemistry/bioinorganic/Bi
 import { PericyclicWorkstation } from '../components/chemistry/pericyclic/PericyclicWorkstation';
 import { CoupledSpectroscopyWorkstation } from '../components/chemistry/spectroscopy/CoupledSpectroscopyWorkstation';
 import { ReferenceHandbookWorkstation } from '../components/chemistry/reference/ReferenceHandbookWorkstation';
+import { RetrosynthesisWorkstation } from '../components/chemistry/retrosynthesis/RetrosynthesisWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -64,6 +65,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'pericyclic-fmo'
     | 'coupled-spectroscopy'
     | 'reference-handbook'
+    | 'retrosynthesis'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -159,6 +161,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #25: Coupled NMR + FTIR + EI-MS Elucidation Lab'
                   : activeRig === 'reference-handbook'
                   ? 'Rig #26: Quantitative Reference Handbook & Galvanic Cell Pairer'
+                  : activeRig === 'retrosynthesis'
+                  ? 'Rig #27: Organic Retrosynthesis & Protecting Group Planner'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -441,6 +445,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Reference Handbook
             </button>
+            <button
+              onClick={() => setActiveRig('retrosynthesis')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'retrosynthesis'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Retrosynthesis Lab
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -457,7 +471,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'reference-handbook' ? (
+      {activeRig === 'retrosynthesis' ? (
+        <RetrosynthesisWorkstation />
+      ) : activeRig === 'reference-handbook' ? (
         <ReferenceHandbookWorkstation />
       ) : activeRig === 'coupled-spectroscopy' ? (
         <CoupledSpectroscopyWorkstation />

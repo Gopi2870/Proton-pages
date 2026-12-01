@@ -57,6 +57,7 @@ from services.chemistry.app.api.v1.endpoints.bioinorganic import router as bioin
 from services.chemistry.app.api.v1.endpoints.pericyclic import router as pericyclic_router
 from services.chemistry.app.api.v1.endpoints.coupled_spectroscopy import router as coupled_spectroscopy_router
 from services.chemistry.app.api.v1.endpoints.reference_handbook import router as reference_handbook_router
+from services.chemistry.app.api.v1.endpoints.retrosynthesis import router as retrosynthesis_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -115,6 +116,7 @@ api_v1_router.include_router(bioinorganic_router, prefix="/chemistry")
 api_v1_router.include_router(pericyclic_router, prefix="/chemistry")
 api_v1_router.include_router(coupled_spectroscopy_router, prefix="/chemistry")
 api_v1_router.include_router(reference_handbook_router, prefix="/chemistry")
+api_v1_router.include_router(retrosynthesis_router, prefix="/chemistry")
 api_v1_router.include_router(search_router, prefix="/chemistry")
 
 # User persistence, auth, bookmarks, virtual lab notebook, and education platform
