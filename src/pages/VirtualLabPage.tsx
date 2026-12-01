@@ -32,6 +32,7 @@ import { PericyclicWorkstation } from '../components/chemistry/pericyclic/Pericy
 import { CoupledSpectroscopyWorkstation } from '../components/chemistry/spectroscopy/CoupledSpectroscopyWorkstation';
 import { ReferenceHandbookWorkstation } from '../components/chemistry/reference/ReferenceHandbookWorkstation';
 import { RetrosynthesisWorkstation } from '../components/chemistry/retrosynthesis/RetrosynthesisWorkstation';
+import { ElectrolyteActivityWorkstation } from '../components/chemistry/electrolyte/ElectrolyteActivityWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -66,6 +67,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'coupled-spectroscopy'
     | 'reference-handbook'
     | 'retrosynthesis'
+    | 'electrolyte-activity'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -163,6 +165,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #26: Quantitative Reference Handbook & Galvanic Cell Pairer'
                   : activeRig === 'retrosynthesis'
                   ? 'Rig #27: Organic Retrosynthesis & Protecting Group Planner'
+                  : activeRig === 'electrolyte-activity'
+                  ? 'Rig #28: Electrolyte Activity & Kohlrausch Conductivity Lab'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -455,6 +459,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Retrosynthesis Lab
             </button>
+            <button
+              onClick={() => setActiveRig('electrolyte-activity')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'electrolyte-activity'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Electrolyte & Debye-Hückel
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -471,7 +485,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'retrosynthesis' ? (
+      {activeRig === 'electrolyte-activity' ? (
+        <ElectrolyteActivityWorkstation />
+      ) : activeRig === 'retrosynthesis' ? (
         <RetrosynthesisWorkstation />
       ) : activeRig === 'reference-handbook' ? (
         <ReferenceHandbookWorkstation />
