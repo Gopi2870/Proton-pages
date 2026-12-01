@@ -26,6 +26,7 @@ import { RadicalReactionNetworkWorkstation } from '../components/chemistry/kinet
 import { AtmosphericAerosolWorkstation } from '../components/chemistry/atmospheric/AtmosphericAerosolWorkstation';
 import { ChemicalSafetyWorkstation } from '../components/chemistry/safety/ChemicalSafetyWorkstation';
 import { OrganometallicWorkstation } from '../components/chemistry/organometallic/OrganometallicWorkstation';
+import { SolidStateBandWorkstation } from '../components/chemistry/solid-state/SolidStateBandWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -54,6 +55,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'atmospheric-aerosol'
     | 'chemical-safety'
     | 'organometallic-catalysis'
+    | 'solid-state-band'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -139,6 +141,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #20: Chemical Hazard & GHS Compatibility Matrix'
                   : activeRig === 'organometallic-catalysis'
                   ? 'Rig #21: Organometallic Catalysis & 18e Complex Builder'
+                  : activeRig === 'solid-state-band'
+                  ? 'Rig #22: Solid-State Band Structure & Doping Lab'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -371,6 +375,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Organometallic Catalysis
             </button>
+            <button
+              onClick={() => setActiveRig('solid-state-band')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'solid-state-band'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Solid-State Band Structure
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -387,7 +401,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'organometallic-catalysis' ? (
+      {activeRig === 'solid-state-band' ? (
+        <SolidStateBandWorkstation />
+      ) : activeRig === 'organometallic-catalysis' ? (
         <OrganometallicWorkstation />
       ) : activeRig === 'chemical-safety' ? (
         <ChemicalSafetyWorkstation />
