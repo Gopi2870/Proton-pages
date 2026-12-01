@@ -36,6 +36,7 @@ import { ElectrolyteActivityWorkstation } from '../components/chemistry/electrol
 import { ReactorDesignWorkstation } from '../components/chemistry/reactors/ReactorDesignWorkstation';
 import { AsymmetricCatalysisWorkstation } from '../components/chemistry/catalysis/AsymmetricCatalysisWorkstation';
 import { DistillationWorkstation } from '../components/chemistry/distillation/DistillationWorkstation';
+import { EnzymeKineticsWorkstation } from '../components/chemistry/enzymes/EnzymeKineticsWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -74,6 +75,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'reactor-design'
     | 'asymmetric-catalysis'
     | 'distillation-vle'
+    | 'enzyme-kinetics'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -179,6 +181,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #30: Asymmetric Catalysis & Chiral HPLC Simulator'
                   : activeRig === 'distillation-vle'
                   ? 'Rig #31: McCabe-Thiele Fractional Distillation & Antoine VLE'
+                  : activeRig === 'enzyme-kinetics'
+                  ? 'Rig #32: Enzyme Catalysis, Inhibition & Allosteric Kinetics'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -511,6 +515,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               McCabe-Thiele Distillation
             </button>
+            <button
+              onClick={() => setActiveRig('enzyme-kinetics')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'enzyme-kinetics'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Enzyme Kinetics Lab
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -527,7 +541,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'distillation-vle' ? (
+      {activeRig === 'enzyme-kinetics' ? (
+        <EnzymeKineticsWorkstation />
+      ) : activeRig === 'distillation-vle' ? (
         <DistillationWorkstation />
       ) : activeRig === 'asymmetric-catalysis' ? (
         <AsymmetricCatalysisWorkstation />
