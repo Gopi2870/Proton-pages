@@ -39,6 +39,7 @@ import { DistillationWorkstation } from '../components/chemistry/distillation/Di
 import { EnzymeKineticsWorkstation } from '../components/chemistry/enzymes/EnzymeKineticsWorkstation';
 import { MorseRovibrationalWorkstation } from '../components/chemistry/spectroscopy/MorseRovibrationalWorkstation';
 import { EdtaChelometryWorkstation } from '../components/chemistry/chelometry/EdtaChelometryWorkstation';
+import { GreenChemistryWorkstation } from '../components/chemistry/green/GreenChemistryWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -80,6 +81,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'enzyme-kinetics'
     | 'morse-rovibrational'
     | 'edta-chelometry'
+    | 'green-chemistry'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -191,6 +193,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #33: Morse Oscillator & Rovibrational P/R-Branch IR'
                   : activeRig === 'edta-chelometry'
                   ? 'Rig #34: Complexometric EDTA Chelometry & Conditional Kf\''
+                  : activeRig === 'green-chemistry'
+                  ? 'Rig #35: Green Chemistry E-Factor, PMI & CHEM21 Solvent Guide'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -553,6 +557,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               EDTA Chelometry
             </button>
+            <button
+              onClick={() => setActiveRig('green-chemistry')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'green-chemistry'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Green Chemistry PMI
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -569,7 +583,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'edta-chelometry' ? (
+      {activeRig === 'green-chemistry' ? (
+        <GreenChemistryWorkstation />
+      ) : activeRig === 'edta-chelometry' ? (
         <EdtaChelometryWorkstation />
       ) : activeRig === 'morse-rovibrational' ? (
         <MorseRovibrationalWorkstation />
