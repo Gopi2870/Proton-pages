@@ -58,7 +58,7 @@ jobs:
 
       - name: Run Pytest Chemistry Verification Suite
         run: |
-          python -m pytest services/chemistry/tests --cov=services.chemistry.app --cov-report=term-missing --cov-fail-under=80
+          python -m pytest services/chemistry/tests --cov=services/chemistry/app --cov-report=term-missing --cov-fail-under=80
 
   codebase-metrics:
     name: Codebase LOC Verification
