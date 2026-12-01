@@ -10,6 +10,8 @@ export type NavigationPath =
   | 'practice-and-quizzes'
   | 'assignments'
   | 'progress-and-analytics'
+  | 'study-planner'
+  | 'achievements'
   | 'saved-formulas'
   | 'recent-sessions'
   | 'my-experiments'

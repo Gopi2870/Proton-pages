@@ -43,6 +43,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { path: 'practice-and-quizzes', label: 'Practice & Quizzes', icon: 'quiz' },
     { path: 'assignments', label: 'Assignments', icon: 'assignment' },
     { path: 'progress-and-analytics', label: 'Progress & Analytics', icon: 'trending_up' },
+    { path: 'study-planner', label: 'Study Planner & SM-2', icon: 'event_note' },
+    { path: 'achievements', label: 'Achievements & Badges', icon: 'emoji_events' },
     {
       path: 'teacher-portal',
       label: 'Teacher & Faculty',

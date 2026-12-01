@@ -18,6 +18,10 @@ from services.chemistry.app.db.models.assessment import (
     DomainMastery,
     UserAchievement,
 )
+from services.chemistry.app.db.models.study_planner import (
+    StudyPlanTask,
+    FlashcardProgress,
+)
 
 __all__ = [
     "Base",
@@ -33,4 +37,6 @@ __all__ = [
     "QuizAttempt",
     "DomainMastery",
     "UserAchievement",
+    "StudyPlanTask",
+    "FlashcardProgress",
 ]
