@@ -23,6 +23,7 @@ import { MicrofluidicsWorkstation } from '../components/chemistry/microfluidics/
 import { HydrodynamicElectrochemistryWorkstation } from '../components/chemistry/electrochemistry/HydrodynamicElectrochemistryWorkstation';
 import { MassSpectrometryWorkstation } from '../components/chemistry/analytical/MassSpectrometryWorkstation';
 import { RadicalReactionNetworkWorkstation } from '../components/chemistry/kinetics/RadicalReactionNetworkWorkstation';
+import { AtmosphericAerosolWorkstation } from '../components/chemistry/atmospheric/AtmosphericAerosolWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -48,6 +49,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'hydrodynamic-electrochemistry'
     | 'mass-spectrometry'
     | 'radical-reactions'
+    | 'atmospheric-aerosol'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -127,6 +129,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #14: Photochemistry & Jablonski Energy Diagram'
                   : activeRig === 'microfluidics'
                   ? 'Rig #15: Microfluidics & Droplet Flow Reactor'
+                  : activeRig === 'atmospheric-aerosol'
+                  ? 'Rig #19: Atmospheric Chemistry & Aerosol Microphysics'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -329,6 +333,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Radical Reactions & Stiff ODE
             </button>
+            <button
+              onClick={() => setActiveRig('atmospheric-aerosol')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'atmospheric-aerosol'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Atmospheric Aerosol Microphysics
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -345,7 +359,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'radical-reactions' ? (
+      {activeRig === 'atmospheric-aerosol' ? (
+        <AtmosphericAerosolWorkstation />
+      ) : activeRig === 'radical-reactions' ? (
         <RadicalReactionNetworkWorkstation />
       ) : activeRig === 'mass-spectrometry' ? (
         <MassSpectrometryWorkstation />
