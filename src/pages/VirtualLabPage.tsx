@@ -24,6 +24,7 @@ import { HydrodynamicElectrochemistryWorkstation } from '../components/chemistry
 import { MassSpectrometryWorkstation } from '../components/chemistry/analytical/MassSpectrometryWorkstation';
 import { RadicalReactionNetworkWorkstation } from '../components/chemistry/kinetics/RadicalReactionNetworkWorkstation';
 import { AtmosphericAerosolWorkstation } from '../components/chemistry/atmospheric/AtmosphericAerosolWorkstation';
+import { ChemicalSafetyWorkstation } from '../components/chemistry/safety/ChemicalSafetyWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -50,6 +51,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'mass-spectrometry'
     | 'radical-reactions'
     | 'atmospheric-aerosol'
+    | 'chemical-safety'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -131,6 +133,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #15: Microfluidics & Droplet Flow Reactor'
                   : activeRig === 'atmospheric-aerosol'
                   ? 'Rig #19: Atmospheric Chemistry & Aerosol Microphysics'
+                  : activeRig === 'chemical-safety'
+                  ? 'Rig #20: Chemical Hazard & GHS Compatibility Matrix'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -343,6 +347,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Atmospheric Aerosol Microphysics
             </button>
+            <button
+              onClick={() => setActiveRig('chemical-safety')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'chemical-safety'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              GHS &amp; Safety Matrix
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -359,7 +373,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'atmospheric-aerosol' ? (
+      {activeRig === 'chemical-safety' ? (
+        <ChemicalSafetyWorkstation />
+      ) : activeRig === 'atmospheric-aerosol' ? (
         <AtmosphericAerosolWorkstation />
       ) : activeRig === 'radical-reactions' ? (
         <RadicalReactionNetworkWorkstation />
