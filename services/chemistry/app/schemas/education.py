@@ -161,3 +161,50 @@ class CampusStatsResponse(BaseModel):
     active_courses: int
     total_experiments_run: int
     ferpa_compliant: bool = True
+
+
+# ============================================================================
+# Teacher Cohort Roster & Analytics Schemas
+# ============================================================================
+class TeacherStudentRosterItem(BaseModel):
+    student_id: str
+    student_name: str
+    email: str
+    course_id: str
+    course_code: str
+    course_title: str
+    progress_percent: float
+    grade_letter: Optional[str] = None
+    average_quiz_score: Optional[float] = None
+    submissions_count: int = 0
+    status: str
+    intervention_needed: bool = False
+
+
+class TeacherCourseAnalyticsItem(BaseModel):
+    course_id: str
+    course_code: str
+    title: str
+    enrolled_count: int
+    submissions_count: int
+    graded_count: int
+    mean_score_percent: Optional[float] = None
+
+
+class TeacherDomainBreakdownItem(BaseModel):
+    domain: str
+    attempts_count: int
+    mean_score_percent: float
+    pass_rate_percent: float
+
+
+class TeacherAnalyticsOverview(BaseModel):
+    total_courses: int
+    total_enrolled_students: int
+    total_submissions: int
+    graded_submissions: int
+    mean_submission_score: Optional[float] = None
+    mean_quiz_score: Optional[float] = None
+    quiz_pass_rate: Optional[float] = None
+    courses: List[TeacherCourseAnalyticsItem]
+    domain_breakdown: List[TeacherDomainBreakdownItem]

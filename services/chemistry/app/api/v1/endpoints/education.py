@@ -1,15 +1,19 @@
 """
 Education Platform Endpoints for Student and Educator Workflows.
 """
+import csv
+import io
 import json
 import uuid
+from collections import defaultdict
 from datetime import datetime, timezone
-from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from typing import Dict, List, Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from services.chemistry.app.db.session import get_db
 from services.chemistry.app.db.models.user import User
+from services.chemistry.app.db.models.assessment import QuizAttempt
 from services.chemistry.app.db.models.education import (
     Course,
     CourseEnrollment,
@@ -31,6 +35,10 @@ from services.chemistry.app.schemas.education import (
     SubmissionCreate,
     SubmissionGradeRequest,
     SubmissionResponse,
+    TeacherAnalyticsOverview,
+    TeacherCourseAnalyticsItem,
+    TeacherDomainBreakdownItem,
+    TeacherStudentRosterItem,
 )
 
 router = APIRouter(prefix="/education", tags=["Education Platform"])
@@ -448,3 +456,218 @@ def grade_submission(
     db.refresh(submission)
 
     return _serialize_submission(submission, submission.assignment)
+
+
+def _managed_courses_for_educator(db: Session, current_user: User, course_id: Optional[str] = None) -> List[Course]:
+    query = db.query(Course)
+    if current_user.role != "admin":
+        query = query.filter(Course.instructor_id.in_([current_user.id, DEFAULT_GUEST_ID]))
+    if course_id:
+        query = query.filter(Course.id == course_id)
+    return query.all()
+
+
+def _sanitize_csv_cell(value: object) -> str:
+    """Prevent CSV formula injection in spreadsheet tools by escaping leading formula triggers."""
+    text = "" if value is None else str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return f"'{text}"
+    return text
+
+
+@router.get("/teacher/students", response_model=List[TeacherStudentRosterItem])
+def get_teacher_students(
+    course_id: Optional[str] = Query(None, description="Filter roster by specific course ID"),
+    current_user: User = Depends(require_role("teacher", "instructor")),
+    db: Session = Depends(get_db),
+):
+    """Retrieve enrolled students across courses managed by the educator with live quiz and lab aggregates."""
+    courses = _managed_courses_for_educator(db, current_user, course_id=course_id)
+    if not courses:
+        return []
+
+    course_ids = [c.id for c in courses]
+    enrollments = (
+        db.query(CourseEnrollment)
+        .filter(CourseEnrollment.course_id.in_(course_ids))
+        .all()
+    )
+    if not enrollments:
+        return []
+
+    student_ids = list({e.student_id for e in enrollments})
+    quiz_scores_by_student: Dict[str, List[float]] = defaultdict(list)
+    for attempt in db.query(QuizAttempt).filter(QuizAttempt.user_id.in_(student_ids)).all():
+        quiz_scores_by_student[attempt.user_id].append(attempt.score_percent)
+
+    sub_counts_by_pair: Dict[tuple[str, str], int] = defaultdict(int)
+    subs = (
+        db.query(AssignmentSubmission, Assignment.course_id)
+        .join(Assignment, AssignmentSubmission.assignment_id == Assignment.id)
+        .filter(Assignment.course_id.in_(course_ids))
+        .all()
+    )
+    for sub, cid in subs:
+        sub_counts_by_pair[(sub.student_id, cid)] += 1
+
+    roster: List[TeacherStudentRosterItem] = []
+    for e in enrollments:
+        q_scores = quiz_scores_by_student.get(e.student_id, [])
+        avg_quiz = round(sum(q_scores) / len(q_scores), 1) if q_scores else None
+        needs_help = (avg_quiz is not None and avg_quiz < 75.0) or (e.progress_percent < 70.0)
+        roster.append(
+            TeacherStudentRosterItem(
+                student_id=e.student_id,
+                student_name=e.student.full_name if e.student else "Learner",
+                email=e.student.email if e.student else "",
+                course_id=e.course_id,
+                course_code=e.course.code,
+                course_title=e.course.title,
+                progress_percent=e.progress_percent,
+                grade_letter=e.grade_letter,
+                average_quiz_score=avg_quiz,
+                submissions_count=sub_counts_by_pair.get((e.student_id, e.course_id), 0),
+                status=e.status,
+                intervention_needed=needs_help,
+            )
+        )
+    return roster
+
+
+@router.get("/teacher/analytics", response_model=TeacherAnalyticsOverview)
+def get_teacher_analytics(
+    current_user: User = Depends(require_role("teacher", "instructor")),
+    db: Session = Depends(get_db),
+):
+    """Compute real cohort analytics across taught courses, lab submissions, and ACS chemistry quizzes."""
+    courses = _managed_courses_for_educator(db, current_user)
+    course_ids = [c.id for c in courses]
+
+    if not course_ids:
+        return TeacherAnalyticsOverview(
+            total_courses=0,
+            total_enrolled_students=0,
+            total_submissions=0,
+            graded_submissions=0,
+            mean_submission_score=None,
+            mean_quiz_score=None,
+            quiz_pass_rate=None,
+            courses=[],
+            domain_breakdown=[],
+        )
+
+    enrollments = db.query(CourseEnrollment).filter(CourseEnrollment.course_id.in_(course_ids)).all()
+    enrolled_student_ids = {e.student_id for e in enrollments}
+
+    course_items: List[TeacherCourseAnalyticsItem] = []
+    all_submission_percents: List[float] = []
+    total_subs = 0
+    total_graded = 0
+
+    for c in courses:
+        c_subs = (
+            db.query(AssignmentSubmission, Assignment)
+            .join(Assignment, AssignmentSubmission.assignment_id == Assignment.id)
+            .filter(Assignment.course_id == c.id)
+            .all()
+        )
+        graded_percents = [
+            round((s.score / a.max_points) * 100.0, 1)
+            for s, a in c_subs
+            if s.score is not None and a.max_points > 0
+        ]
+        total_subs += len(c_subs)
+        total_graded += len(graded_percents)
+        all_submission_percents.extend(graded_percents)
+        course_items.append(
+            TeacherCourseAnalyticsItem(
+                course_id=c.id,
+                course_code=c.code,
+                title=c.title,
+                enrolled_count=len(c.enrollments),
+                submissions_count=len(c_subs),
+                graded_count=len(graded_percents),
+                mean_score_percent=round(sum(graded_percents) / len(graded_percents), 1) if graded_percents else None,
+            )
+        )
+
+    quiz_attempts = (
+        db.query(QuizAttempt)
+        .filter(QuizAttempt.user_id.in_(enrolled_student_ids))
+        .all()
+        if enrolled_student_ids
+        else []
+    )
+    domain_scores: Dict[str, List[float]] = defaultdict(list)
+    all_quiz_scores: List[float] = []
+    for attempt in quiz_attempts:
+        domain_scores[attempt.domain].append(attempt.score_percent)
+        all_quiz_scores.append(attempt.score_percent)
+
+    domain_rows = [
+        TeacherDomainBreakdownItem(
+            domain=domain,
+            attempts_count=len(scores),
+            mean_score_percent=round(sum(scores) / len(scores), 1),
+            pass_rate_percent=round((sum(1 for sc in scores if sc >= 70.0) / len(scores)) * 100.0, 1),
+        )
+        for domain, scores in sorted(domain_scores.items())
+    ]
+
+    mean_sub = round(sum(all_submission_percents) / len(all_submission_percents), 1) if all_submission_percents else None
+    mean_quiz = round(sum(all_quiz_scores) / len(all_quiz_scores), 1) if all_quiz_scores else None
+    pass_rate = round((sum(1 for sc in all_quiz_scores if sc >= 70.0) / len(all_quiz_scores)) * 100.0, 1) if all_quiz_scores else None
+
+    return TeacherAnalyticsOverview(
+        total_courses=len(courses),
+        total_enrolled_students=len(enrolled_student_ids),
+        total_submissions=total_subs,
+        graded_submissions=total_graded,
+        mean_submission_score=mean_sub,
+        mean_quiz_score=mean_quiz,
+        quiz_pass_rate=pass_rate,
+        courses=course_items,
+        domain_breakdown=domain_rows,
+    )
+
+
+@router.get("/teacher/gradebook/export")
+def export_teacher_gradebook_csv(
+    course_id: Optional[str] = Query(None, description="Filter CSV export by course ID"),
+    current_user: User = Depends(require_role("teacher", "instructor")),
+    db: Session = Depends(get_db),
+):
+    """Export cohort roster and live performance telemetry as an RFC-4180 CSV file."""
+    roster = get_teacher_students(course_id=course_id, current_user=current_user, db=db)
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow([
+        "Student Name",
+        "Email",
+        "Course Code",
+        "Course Title",
+        "Progress (%)",
+        "Average Quiz Score (%)",
+        "Lab Submissions",
+        "Grade Letter",
+        "Intervention Alert",
+    ])
+    for item in roster:
+        writer.writerow([
+            _sanitize_csv_cell(item.student_name),
+            _sanitize_csv_cell(item.email),
+            _sanitize_csv_cell(item.course_code),
+            _sanitize_csv_cell(item.course_title),
+            f"{item.progress_percent:.1f}",
+            f"{item.average_quiz_score:.1f}" if item.average_quiz_score is not None else "N/A",
+            item.submissions_count,
+            _sanitize_csv_cell(item.grade_letter or "In Progress"),
+            "YES" if item.intervention_needed else "NO",
+        ])
+
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="proton_pages_gradebook.csv"'},
+    )
