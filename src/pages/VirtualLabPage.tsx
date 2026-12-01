@@ -37,6 +37,7 @@ import { ReactorDesignWorkstation } from '../components/chemistry/reactors/React
 import { AsymmetricCatalysisWorkstation } from '../components/chemistry/catalysis/AsymmetricCatalysisWorkstation';
 import { DistillationWorkstation } from '../components/chemistry/distillation/DistillationWorkstation';
 import { EnzymeKineticsWorkstation } from '../components/chemistry/enzymes/EnzymeKineticsWorkstation';
+import { MorseRovibrationalWorkstation } from '../components/chemistry/spectroscopy/MorseRovibrationalWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -76,6 +77,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'asymmetric-catalysis'
     | 'distillation-vle'
     | 'enzyme-kinetics'
+    | 'morse-rovibrational'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -183,6 +185,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #31: McCabe-Thiele Fractional Distillation & Antoine VLE'
                   : activeRig === 'enzyme-kinetics'
                   ? 'Rig #32: Enzyme Catalysis, Inhibition & Allosteric Kinetics'
+                  : activeRig === 'morse-rovibrational'
+                  ? 'Rig #33: Morse Oscillator & Rovibrational P/R-Branch IR'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -525,6 +529,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Enzyme Kinetics Lab
             </button>
+            <button
+              onClick={() => setActiveRig('morse-rovibrational')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'morse-rovibrational'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Rovibrational IR
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -541,7 +555,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'enzyme-kinetics' ? (
+      {activeRig === 'morse-rovibrational' ? (
+        <MorseRovibrationalWorkstation />
+      ) : activeRig === 'enzyme-kinetics' ? (
         <EnzymeKineticsWorkstation />
       ) : activeRig === 'distillation-vle' ? (
         <DistillationWorkstation />
