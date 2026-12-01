@@ -228,25 +228,119 @@ export const FALLBACK_CAMPUS_STATS: CampusTelemetry = {
 };
 
 // ============================================================================
+// Response Mappers (snake_case backend JSON -> camelCase frontend models)
+// ============================================================================
+
+function mapEnrollment(raw: any): StudentEnrollment {
+  return {
+    id: raw.id,
+    courseId: raw.courseId ?? raw.course_id,
+    courseCode: raw.courseCode ?? raw.course_code,
+    courseTitle: raw.courseTitle ?? raw.course_title,
+    studentId: raw.studentId ?? raw.student_id,
+    studentName: raw.studentName ?? raw.student_name,
+    status: raw.status,
+    progressPercent: raw.progressPercent ?? raw.progress_percent ?? 0,
+    gradeLetter: raw.gradeLetter ?? raw.grade_letter,
+    enrolledAt: raw.enrolledAt ?? raw.enrolled_at,
+  };
+}
+
+function mapAssignment(raw: any): LabAssignment {
+  return {
+    id: raw.id,
+    courseId: raw.courseId ?? raw.course_id,
+    courseCode: raw.courseCode ?? raw.course_code,
+    courseTitle: raw.courseTitle ?? raw.course_title,
+    title: raw.title,
+    description: raw.description,
+    experimentType: raw.experimentType ?? raw.experiment_type,
+    maxPoints: raw.maxPoints ?? raw.max_points ?? 100,
+    rubricJson: raw.rubricJson ?? raw.rubric_json,
+    dueDate: raw.dueDate ?? raw.due_date,
+    submissionCount: raw.submissionCount ?? raw.submission_count,
+    createdAt: raw.createdAt ?? raw.created_at,
+  };
+}
+
+function mapSubmission(raw: any): LabSubmission {
+  return {
+    id: raw.id,
+    assignmentId: raw.assignmentId ?? raw.assignment_id,
+    assignmentTitle: raw.assignmentTitle ?? raw.assignment_title,
+    studentId: raw.studentId ?? raw.student_id,
+    studentName: raw.studentName ?? raw.student_name,
+    experimentRecordId: raw.experimentRecordId ?? raw.experiment_record_id,
+    submissionDataJson: raw.submissionDataJson ?? raw.submission_data_json,
+    status: raw.status,
+    score: raw.score,
+    maxPoints: raw.maxPoints ?? raw.max_points ?? 100,
+    teacherFeedback: raw.teacherFeedback ?? raw.teacher_feedback,
+    submittedAt: raw.submittedAt ?? raw.submitted_at,
+    gradedAt: raw.gradedAt ?? raw.graded_at,
+  };
+}
+
+function mapAdminUser(raw: any): AdminUserRecord {
+  return {
+    id: raw.id,
+    email: raw.email,
+    username: raw.username,
+    fullName: raw.fullName ?? raw.full_name,
+    role: raw.role,
+    institution: raw.institution,
+    department: raw.department,
+    isActive: raw.isActive ?? raw.is_active ?? true,
+    createdAt: raw.createdAt ?? raw.created_at,
+  };
+}
+
+function mapAuditLog(raw: any): AuditLogRecord {
+  return {
+    id: raw.id,
+    actorId: raw.actorId ?? raw.actor_id,
+    actorName: raw.actorName ?? raw.actor_name,
+    action: raw.action,
+    targetType: raw.targetType ?? raw.target_type,
+    targetId: raw.targetId ?? raw.target_id,
+    detailsJson: raw.detailsJson ?? raw.details_json,
+    ipAddress: raw.ipAddress ?? raw.ip_address,
+    createdAt: raw.createdAt ?? raw.created_at,
+  };
+}
+
+function mapCampusStats(raw: any): CampusTelemetry {
+  return {
+    totalUsers: raw.totalUsers ?? raw.total_users ?? 0,
+    studentSeatsAllocated: raw.studentSeatsAllocated ?? raw.student_seats_allocated ?? 0,
+    studentSeatsTotal: raw.studentSeatsTotal ?? raw.student_seats_total ?? 2000,
+    facultyCount: raw.facultyCount ?? raw.faculty_count ?? 0,
+    activeCourses: raw.activeCourses ?? raw.active_courses ?? 0,
+    totalExperimentsRun: raw.totalExperimentsRun ?? raw.total_experiments_run ?? 0,
+    ferpaCompliant: raw.ferpaCompliant ?? raw.ferpa_compliant ?? true,
+  };
+}
+
+// ============================================================================
 // Education Service Implementation
 // ============================================================================
 
 export const educationService = {
   // --- Student Methods ---
   async getStudentCourses(): Promise<StudentEnrollment[]> {
-    const res = await apiClient.get<StudentEnrollment[]>(
+    const res = await apiClient.get<any[]>(
       '/education/student/courses',
       FALLBACK_STUDENT_ENROLLMENTS
     );
-    return res.data;
+    return (res.data || []).map(mapEnrollment);
   },
 
   async getStudentAssignments(courseId?: string): Promise<LabAssignment[]> {
     const endpoint = courseId
-      ? `/education/assignments?course_id=${encodeURIComponent(courseId)}`
-      : '/education/assignments';
-    const res = await apiClient.get<LabAssignment[]>(endpoint, FALLBACK_ASSIGNMENTS);
-    return res.data;
+      ? `/education/student/assignments?course_id=${encodeURIComponent(courseId)}`
+      : '/education/student/assignments';
+    const res = await apiClient.get<any[]>(endpoint, FALLBACK_ASSIGNMENTS);
+    return (res.data || []).map(mapAssignment);
   },
 
   async submitLabAssignment(
@@ -268,9 +362,9 @@ export const educationService = {
 
     const res = await apiClient.post<
       { assignment_id: string; experiment_record_id?: string; submission_data_json?: string },
-      LabSubmission
+      any
     >(
-      '/education/submit',
+      `/education/student/assignments/${encodeURIComponent(assignmentId)}/submit`,
       {
         assignment_id: assignmentId,
         experiment_record_id: experimentRecordId,
@@ -278,7 +372,7 @@ export const educationService = {
       },
       fallbackSubmission
     );
-    return res.data;
+    return mapSubmission(res.data);
   },
 
   // --- Teacher Methods ---
@@ -348,20 +442,20 @@ export const educationService = {
       dueDate: assignment.due_date,
       createdAt: new Date().toISOString()
     };
-    const res = await apiClient.post<typeof assignment, LabAssignment>(
-      '/education/assignments',
+    const res = await apiClient.post<typeof assignment, any>(
+      '/education/teacher/assignments',
       assignment,
       fallback
     );
-    return res.data;
+    return mapAssignment(res.data);
   },
 
   async getTeacherSubmissions(assignmentId?: string): Promise<LabSubmission[]> {
     const endpoint = assignmentId
-      ? `/education/submissions?assignment_id=${encodeURIComponent(assignmentId)}`
-      : '/education/submissions';
-    const res = await apiClient.get<LabSubmission[]>(endpoint, FALLBACK_SUBMISSIONS);
-    return res.data;
+      ? `/education/teacher/assignments/${encodeURIComponent(assignmentId)}/submissions`
+      : '/education/teacher/submissions';
+    const res = await apiClient.get<any[]>(endpoint, FALLBACK_SUBMISSIONS);
+    return (res.data || []).map(mapSubmission);
   },
 
   async gradeSubmission(
@@ -381,9 +475,9 @@ export const educationService = {
 
     const res = await apiClient.post<
       { score: number; teacher_feedback?: string; status: string },
-      LabSubmission
+      any
     >(
-      `/education/submissions/${submissionId}/grade`,
+      `/education/teacher/submissions/${encodeURIComponent(submissionId)}/grade`,
       {
         score,
         teacher_feedback: feedback,
@@ -391,13 +485,13 @@ export const educationService = {
       },
       fallback
     );
-    return res.data;
+    return mapSubmission(res.data);
   },
 
   // --- Admin Governance & Telemetry Methods ---
   async getAdminUsers(): Promise<AdminUserRecord[]> {
-    const res = await apiClient.get<AdminUserRecord[]>('/admin/users', FALLBACK_ADMIN_USERS);
-    return res.data;
+    const res = await apiClient.get<any[]>('/admin/users', FALLBACK_ADMIN_USERS);
+    return (res.data || []).map(mapAdminUser);
   },
 
   async updateUserRole(
@@ -415,13 +509,13 @@ export const educationService = {
 
     const res = await apiClient.patch<
       { role: string; institution?: string; department?: string },
-      AdminUserRecord
+      any
     >(
-      `/admin/users/${userId}/role`,
+      `/admin/users/${encodeURIComponent(userId)}/role`,
       { role, institution, department },
       fallback
     );
-    return res.data;
+    return mapAdminUser(res.data);
   },
 
   async updateUserStatus(userId: string, isActive: boolean): Promise<AdminUserRecord> {
@@ -430,24 +524,24 @@ export const educationService = {
       isActive
     };
 
-    const res = await apiClient.patch<{ is_active: boolean }, AdminUserRecord>(
-      `/admin/users/${userId}/status`,
+    const res = await apiClient.patch<{ is_active: boolean }, any>(
+      `/admin/users/${encodeURIComponent(userId)}/status`,
       { is_active: isActive },
       fallback
     );
-    return res.data;
+    return mapAdminUser(res.data);
   },
 
   async getAuditLogs(limit = 50): Promise<AuditLogRecord[]> {
-    const res = await apiClient.get<AuditLogRecord[]>(
+    const res = await apiClient.get<any[]>(
       `/admin/audit-logs?limit=${limit}`,
       FALLBACK_AUDIT_LOGS
     );
-    return res.data;
+    return (res.data || []).map(mapAuditLog);
   },
 
   async getCampusStats(): Promise<CampusTelemetry> {
-    const res = await apiClient.get<CampusTelemetry>('/admin/campus-stats', FALLBACK_CAMPUS_STATS);
-    return res.data;
+    const res = await apiClient.get<any>('/admin/campus-stats', FALLBACK_CAMPUS_STATS);
+    return mapCampusStats(res.data);
   }
 };

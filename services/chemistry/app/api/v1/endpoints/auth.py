@@ -12,9 +12,16 @@ from sqlalchemy import or_
 from services.chemistry.app.db.session import get_db
 from services.chemistry.app.db.models.user import User
 from services.chemistry.app.db.models.session import UserSession
-from services.chemistry.app.schemas.user import UserCreate, UserLogin, UserResponse, TokenResponse
+from services.chemistry.app.schemas.user import (
+    ALLOWED_SELF_REGISTER_ROLES,
+    UserCreate,
+    UserLogin,
+    UserResponse,
+    TokenResponse,
+)
 from services.chemistry.app.core.security import hash_password, verify_password, hash_token
-from services.chemistry.app.core.dependencies import get_current_user
+from services.chemistry.app.core.dependencies import DEFAULT_GUEST_ID, get_current_user
+from services.chemistry.app.core.rate_limit import enforce_auth_rate_limit
 
 router = APIRouter(prefix="/auth", tags=["Authentication & User Management"])
 
@@ -40,9 +47,21 @@ def _create_user_session(user_id: str, request: Request, db: Session) -> str:
     db.commit()
     return raw_token
 
-@router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(enforce_auth_rate_limit)],
+)
 def register(payload: UserCreate, request: Request, db: Session = Depends(get_db)):
-    """Register a new student, teacher, or researcher account."""
+    """Register a new student or researcher account. Privileged roles require admin approval."""
+    normalized_role = payload.role.strip().lower()
+    if normalized_role not in ALLOWED_SELF_REGISTER_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Self-registration is restricted to 'student' and 'researcher' roles. Privileged roles require institutional administrator assignment.",
+        )
+
     existing = db.query(User).filter(
         or_(User.email == payload.email.lower(), User.username == payload.username.lower())
     ).first()
@@ -64,7 +83,7 @@ def register(payload: UserCreate, request: Request, db: Session = Depends(get_db
         username=payload.username.lower(),
         full_name=payload.full_name,
         hashed_password=hash_password(payload.password),
-        role=payload.role,
+        role=normalized_role,
         institution=payload.institution,
         department=payload.department,
         is_active=True,
@@ -81,7 +100,7 @@ def register(payload: UserCreate, request: Request, db: Session = Depends(get_db
         user=UserResponse.model_validate(new_user)
     )
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login", response_model=TokenResponse, dependencies=[Depends(enforce_auth_rate_limit)])
 def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
     """Authenticate with username/email and password."""
     identifier = payload.email_or_username.strip().lower()
@@ -89,7 +108,7 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
         or_(User.email == identifier, User.username == identifier)
     ).first()
 
-    if not user or not verify_password(payload.password, user.hashed_password):
+    if not user or user.id == DEFAULT_GUEST_ID or not verify_password(payload.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email/username or password."
@@ -100,6 +119,14 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This account has been deactivated."
         )
+
+    # Prune expired sessions for this user on login
+    now = datetime.now(timezone.utc)
+    db.query(UserSession).filter(
+        UserSession.user_id == user.id,
+        UserSession.expires_at < now,
+    ).delete()
+    db.commit()
 
     token = _create_user_session(user.id, request, db)
     return TokenResponse(
