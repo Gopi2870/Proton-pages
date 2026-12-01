@@ -52,6 +52,7 @@ from services.chemistry.app.api.v1.endpoints.cheminformatics import router as ch
 from services.chemistry.app.api.v1.endpoints.atmospheric_aerosol import router as atmospheric_aerosol_router
 from services.chemistry.app.api.v1.endpoints.chemical_safety import router as chemical_safety_router
 from services.chemistry.app.api.v1.endpoints.organometallic import router as organometallic_router
+from services.chemistry.app.api.v1.endpoints.solid_state import router as solid_state_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -105,6 +106,7 @@ api_v1_router.include_router(cheminformatics_router, prefix="/chemistry")
 api_v1_router.include_router(atmospheric_aerosol_router, prefix="/chemistry")
 api_v1_router.include_router(chemical_safety_router, prefix="/chemistry")
 api_v1_router.include_router(organometallic_router, prefix="/chemistry")
+api_v1_router.include_router(solid_state_router, prefix="/chemistry")
 api_v1_router.include_router(search_router, prefix="/chemistry")
 
 # User persistence, auth, bookmarks, virtual lab notebook, and education platform
