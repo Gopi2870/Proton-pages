@@ -1,63 +1,152 @@
-import React from 'react';
-import { Award, Trophy, Zap, Sparkles, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Award, Trophy, Zap, CheckCircle2, Lock } from 'lucide-react';
 import { StatCard } from '../components/ui/StatCard';
+import {
+  AchievementBadge,
+  quizService,
+  StudentMasteryOverview,
+} from '../services/quizService';
 
-interface Achievement {
-  id: string;
-  title: string;
-  description: string;
-  icon: string;
-  unlockedAt: string;
-  tier: 'Gold' | 'Platinum' | 'Diamond';
-  xp: number;
-}
-
-const ACHIEVEMENTS_DATA: Achievement[] = [
-  { id: 'ac-1', title: 'Walden Inversion Master', description: 'Correctly mapped backside SN2 nucleophilic attack in 25 chiral centers.', icon: '⚡', unlockedAt: 'Yesterday', tier: 'Gold', xp: 500 },
-  { id: 'ac-2', title: 'Equilibrium Virtuoso', description: 'Solved 50 Henderson-Hasselbalch and Le Chatelier equilibrium simulations with zero hints.', icon: '🧪', unlockedAt: '3 days ago', tier: 'Platinum', xp: 1200 },
-  { id: 'ac-3', title: 'Spectroscopic Elucidator', description: 'Deciphered 15 unknown constitutional isomers via coupled 1H-NMR and FTIR spectra.', icon: '🔬', unlockedAt: 'Oct 02, 2026', tier: 'Diamond', xp: 2500 },
-  { id: 'ac-4', title: 'Perfect Titration Curve', description: 'Arrested burette titrant delivery within 0.02 mL of true stoichiometric equivalence point.', icon: '🎯', unlockedAt: 'Sep 29, 2026', tier: 'Gold', xp: 750 }
-];
+type BadgeFilter = 'all' | 'unlocked' | 'locked';
 
 export const AchievementsPage: React.FC = () => {
+  const [badges, setBadges] = useState<AchievementBadge[]>([]);
+  const [overview, setOverview] = useState<StudentMasteryOverview | null>(null);
+  const [filter, setFilter] = useState<BadgeFilter>('all');
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.all([
+      quizService.listAchievements(),
+      quizService.getMasteryOverview(),
+    ])
+      .then(([badgeList, mastery]) => {
+        if (!mounted) return;
+        setBadges(badgeList);
+        setOverview(mastery);
+      })
+      .finally(() => {
+        if (mounted) setIsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="p-8 max-w-7xl mx-auto text-slate-400 text-sm">
+        Loading persisted chemistry achievements...
+      </div>
+    );
+  }
+
+  const unlockedCount = badges.filter((b) => b.unlocked).length;
+  const totalXp = overview?.totalXp ?? 0;
+  const scholarLevel = Math.floor(totalXp / 250) + 1;
+  const visibleBadges = badges.filter((b) => {
+    if (filter === 'unlocked') return b.unlocked;
+    if (filter === 'locked') return !b.unlocked;
+    return true;
+  });
+
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-          <Trophy className="w-6 h-6 text-amber-400" /> Chemistry Honours & Badges
-        </h1>
-        <p className="text-xs text-slate-400 mt-1">
-          Milestone certificates, laboratory competencies, and cognitive mastery achievements.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+            <Trophy className="w-6 h-6 text-amber-400" /> Chemistry Honours & Badges
+          </h1>
+          <p className="text-xs text-slate-400 mt-1">
+            Verified milestones unlocked automatically from graded chemistry assessments and domain mastery.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg p-1 text-xs">
+          {(['all', 'unlocked', 'locked'] as BadgeFilter[]).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setFilter(mode)}
+              className={`px-3 py-1 rounded capitalize font-semibold transition ${
+                filter === mode
+                  ? 'bg-primary-600 text-white'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              {mode}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard title="Total XP Earned" value="18,450 XP" change="Level 24 Scholar" isPositive icon={<Zap className="w-4 h-4 text-amber-400" />} />
-        <StatCard title="Badges Unlocked" value="28 / 35" subtitle="80% total awards" icon={<Award className="w-4 h-4 text-primary-400" />} />
-        <StatCard title="Department Rank" value="#4 of 420" change="Top 1%" isPositive icon={<Trophy className="w-4 h-4 text-teal-400" />} />
+        <StatCard
+          title="Total XP Earned"
+          value={`${totalXp} XP`}
+          subtitle={`Scholar Level ${scholarLevel}`}
+          isPositive={totalXp > 0}
+          icon={<Zap className="w-4 h-4 text-amber-400" />}
+        />
+        <StatCard
+          title="Badges Unlocked"
+          value={`${unlockedCount} / ${badges.length}`}
+          subtitle={badges.length > 0 ? `${Math.round((unlockedCount / badges.length) * 100)}% earned` : 'Catalog synced'}
+          icon={<Award className="w-4 h-4 text-primary-400" />}
+        />
+        <StatCard
+          title="Completed Quizzes"
+          value={`${overview?.totalAttempts ?? 0}`}
+          subtitle={`Overall mastery: ${overview?.overallMasteryPercent ?? 0}%`}
+          icon={<Trophy className="w-4 h-4 text-teal-400" />}
+        />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {ACHIEVEMENTS_DATA.map((ach) => (
-          <div key={ach.id} className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 flex items-start gap-4 hover:border-slate-700 transition">
-            <div className="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-2xl shadow-inner">
-              {ach.icon}
-            </div>
-            <div className="flex-1 space-y-1">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-white">{ach.title}</h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold">
-                  +{ach.xp} XP
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">{ach.description}</p>
-              <div className="pt-2 text-[10px] text-slate-500 flex justify-between">
-                <span>Tier: {ach.tier}</span>
-                <span>Unlocked {ach.unlockedAt}</span>
-              </div>
-            </div>
+        {visibleBadges.length === 0 ? (
+          <div className="md:col-span-2 p-6 rounded-xl bg-slate-900/60 border border-slate-800 text-center text-xs text-slate-400">
+            No badges match the current filter yet. Complete graded assessments in Practice & Quizzes to unlock milestones.
           </div>
-        ))}
+        ) : (
+          visibleBadges.map((badge) => (
+            <div
+              key={badge.badgeCode}
+              className={`p-5 rounded-xl border flex items-start gap-4 transition ${
+                badge.unlocked
+                  ? 'bg-emerald-950/20 border-emerald-500/40'
+                  : 'bg-slate-900/60 border-slate-800 opacity-80'
+              }`}
+            >
+              <div
+                className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${
+                  badge.unlocked
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+                    : 'bg-slate-950 border-slate-800 text-slate-500'
+                }`}
+              >
+                {badge.unlocked ? <CheckCircle2 className="w-6 h-6" /> : <Lock className="w-5 h-5" />}
+              </div>
+              <div className="flex-1 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-white">{badge.title}</h3>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold">
+                    +{badge.xpReward} XP
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400">{badge.description}</p>
+                <div className="pt-2 text-[10px] text-slate-500 flex justify-between">
+                  <span>Category: {badge.category}</span>
+                  <span>
+                    {badge.unlocked && badge.unlockedAt
+                      ? `Unlocked ${new Date(badge.unlockedAt).toLocaleDateString()}`
+                      : 'Locked'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

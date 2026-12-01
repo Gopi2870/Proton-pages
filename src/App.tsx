@@ -27,6 +27,8 @@ import { SettingsPage } from './pages/SettingsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { InstitutionDashboardPage } from './pages/InstitutionDashboardPage';
 import { StudentProgressPage } from './pages/StudentProgressPage';
+import { StudyPlannerPage } from './pages/StudyPlannerPage';
+import { AchievementsPage } from './pages/AchievementsPage';
 import { GlobalSearchPage } from './pages/GlobalSearchPage';
 
 import { ChemicalElement } from './types/chemistry';
@@ -125,6 +127,12 @@ export const App: React.FC = () => {
 
       case 'progress-and-analytics':
         return <StudentProgressPage />;
+
+      case 'study-planner':
+        return <StudyPlannerPage />;
+
+      case 'achievements':
+        return <AchievementsPage />;
 
       case 'teacher-portal':
         return (
