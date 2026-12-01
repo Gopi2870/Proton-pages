@@ -79,3 +79,47 @@ export interface CampusTelemetry {
   totalExperimentsRun: number;
   ferpaCompliant: boolean;
 }
+
+export interface TeacherStudentRosterItem {
+  studentId: string;
+  studentName: string;
+  email: string;
+  courseId: string;
+  courseCode: string;
+  courseTitle: string;
+  progressPercent: number;
+  gradeLetter?: string | null;
+  averageQuizScore?: number | null;
+  submissionsCount: number;
+  status: string;
+  interventionNeeded: boolean;
+}
+
+export interface TeacherCourseAnalyticsItem {
+  courseId: string;
+  courseCode: string;
+  title: string;
+  enrolledCount: number;
+  submissionsCount: number;
+  gradedCount: number;
+  meanScorePercent?: number | null;
+}
+
+export interface TeacherDomainBreakdownItem {
+  domain: string;
+  attemptsCount: number;
+  meanScorePercent: number;
+  passRatePercent: number;
+}
+
+export interface TeacherAnalyticsOverview {
+  totalCourses: number;
+  totalEnrolledStudents: number;
+  totalSubmissions: number;
+  gradedSubmissions: number;
+  meanSubmissionScore?: number | null;
+  meanQuizScore?: number | null;
+  quizPassRate?: number | null;
+  courses: TeacherCourseAnalyticsItem[];
+  domainBreakdown: TeacherDomainBreakdownItem[];
+}

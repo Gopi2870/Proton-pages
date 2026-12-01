@@ -89,4 +89,26 @@ describe('EducationService Frontend Client', () => {
       globalThis.fetch = originalFetch;
     }
   });
+
+  it('builds formula-safe CSV gradebook exports for teacher roster', () => {
+    const csv = educationService.buildGradebookCsv([
+      {
+        studentId: 'stu-1',
+        studentName: '=EVIL()',
+        email: 'stu@chem.edu',
+        courseId: 'crs-1',
+        courseCode: 'CHEM-101',
+        courseTitle: 'General Chemistry',
+        progressPercent: 72.5,
+        gradeLetter: 'B',
+        averageQuizScore: 84.0,
+        submissionsCount: 2,
+        status: 'enrolled',
+        interventionNeeded: false,
+      },
+    ]);
+    expect(csv).toContain("\"'=EVIL()\"");
+    expect(csv).toContain('CHEM-101');
+    expect(csv).toContain('84.0');
+  });
 });

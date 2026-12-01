@@ -3,14 +3,16 @@
  * Connects frontend views to backend FastAPI endpoints with full fallback support.
  */
 
-import { apiClient } from './api';
+import { apiClient, API_BASE_URL, tokenStorage } from './api';
 import {
   StudentEnrollment,
   LabAssignment,
   LabSubmission,
   AdminUserRecord,
   AuditLogRecord,
-  CampusTelemetry
+  CampusTelemetry,
+  TeacherStudentRosterItem,
+  TeacherAnalyticsOverview,
 } from '../types/education';
 
 // ============================================================================
@@ -456,6 +458,134 @@ export const educationService = {
       : '/education/teacher/submissions';
     const res = await apiClient.get<any[]>(endpoint, FALLBACK_SUBMISSIONS);
     return (res.data || []).map(mapSubmission);
+  },
+
+  async getTeacherStudents(courseId?: string): Promise<TeacherStudentRosterItem[]> {
+    const endpoint = courseId
+      ? `/education/teacher/students?course_id=${encodeURIComponent(courseId)}`
+      : '/education/teacher/students';
+    const fallbackRaw = [
+      {
+        student_id: 'usr-elena-rostova',
+        student_name: 'Elena Rostova',
+        email: 'erostova@university.edu',
+        course_id: 'crs-chem-101',
+        course_code: 'CHEM-101',
+        course_title: 'General Chemistry & Thermochemistry Lab',
+        progress_percent: 88.0,
+        grade_letter: 'A-',
+        average_quiz_score: 91.5,
+        submissions_count: 2,
+        status: 'enrolled',
+        intervention_needed: false,
+      },
+    ];
+    const res = await apiClient.get<any[]>(endpoint, fallbackRaw);
+    return (res.data || []).map((r) => ({
+      studentId: r.student_id ?? r.studentId ?? '',
+      studentName: r.student_name ?? r.studentName ?? 'Learner',
+      email: r.email ?? '',
+      courseId: r.course_id ?? r.courseId ?? '',
+      courseCode: r.course_code ?? r.courseCode ?? '',
+      courseTitle: r.course_title ?? r.courseTitle ?? '',
+      progressPercent: r.progress_percent ?? r.progressPercent ?? 0,
+      gradeLetter: r.grade_letter ?? r.gradeLetter ?? null,
+      averageQuizScore: r.average_quiz_score ?? r.averageQuizScore ?? null,
+      submissionsCount: r.submissions_count ?? r.submissionsCount ?? 0,
+      status: r.status ?? 'enrolled',
+      interventionNeeded: Boolean(r.intervention_needed ?? r.interventionNeeded),
+    }));
+  },
+
+  async getTeacherAnalytics(): Promise<TeacherAnalyticsOverview> {
+    const fallbackRaw = {
+      total_courses: 1,
+      total_enrolled_students: 1,
+      total_submissions: 0,
+      graded_submissions: 0,
+      mean_submission_score: null,
+      mean_quiz_score: null,
+      quiz_pass_rate: null,
+      courses: [],
+      domain_breakdown: [],
+    };
+    const res = await apiClient.get<any>('/education/teacher/analytics', fallbackRaw);
+    const d = res.data || fallbackRaw;
+    return {
+      totalCourses: d.total_courses ?? 0,
+      totalEnrolledStudents: d.total_enrolled_students ?? 0,
+      totalSubmissions: d.total_submissions ?? 0,
+      gradedSubmissions: d.graded_submissions ?? 0,
+      meanSubmissionScore: d.mean_submission_score ?? null,
+      meanQuizScore: d.mean_quiz_score ?? null,
+      quizPassRate: d.quiz_pass_rate ?? null,
+      courses: (d.courses || []).map((c: any) => ({
+        courseId: c.course_id,
+        courseCode: c.course_code,
+        title: c.title,
+        enrolledCount: c.enrolled_count,
+        submissionsCount: c.submissions_count,
+        gradedCount: c.graded_count,
+        meanScorePercent: c.mean_score_percent,
+      })),
+      domainBreakdown: (d.domain_breakdown || []).map((b: any) => ({
+        domain: b.domain,
+        attemptsCount: b.attempts_count,
+        meanScorePercent: b.mean_score_percent,
+        passRatePercent: b.pass_rate_percent,
+      })),
+    };
+  },
+
+  buildGradebookCsv(roster: TeacherStudentRosterItem[]): string {
+    const sanitize = (v: unknown) => {
+      const s = v === null || v === undefined ? '' : String(v);
+      const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const header = [
+      'Student Name',
+      'Email',
+      'Course Code',
+      'Course Title',
+      'Progress (%)',
+      'Average Quiz Score (%)',
+      'Lab Submissions',
+      'Grade Letter',
+      'Intervention Alert',
+    ].join(',');
+    const rows = roster.map((r) =>
+      [
+        sanitize(r.studentName),
+        sanitize(r.email),
+        sanitize(r.courseCode),
+        sanitize(r.courseTitle),
+        r.progressPercent.toFixed(1),
+        r.averageQuizScore !== null && r.averageQuizScore !== undefined ? r.averageQuizScore.toFixed(1) : 'N/A',
+        String(r.submissionsCount),
+        sanitize(r.gradeLetter || 'In Progress'),
+        r.interventionNeeded ? 'YES' : 'NO',
+      ].join(',')
+    );
+    return [header, ...rows].join('\n');
+  },
+
+  async downloadTeacherGradebookCsv(courseId?: string, rosterFallback: TeacherStudentRosterItem[] = []): Promise<string> {
+    const endpoint = courseId
+      ? `${API_BASE_URL}/education/teacher/gradebook/export?course_id=${encodeURIComponent(courseId)}`
+      : `${API_BASE_URL}/education/teacher/gradebook/export`;
+    const token = tokenStorage.get();
+    try {
+      const response = await fetch(endpoint, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (response.ok) {
+        return await response.text();
+      }
+    } catch {
+      // Fallback to local CSV serializer from currently loaded roster
+    }
+    return this.buildGradebookCsv(rosterFallback);
   },
 
   async gradeSubmission(
