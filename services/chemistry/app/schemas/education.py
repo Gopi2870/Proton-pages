@@ -163,6 +163,25 @@ class CampusStatsResponse(BaseModel):
     ferpa_compliant: bool = True
 
 
+class RoleCountBreakdown(BaseModel):
+    role: str
+    count: int
+
+
+class AdminEnterpriseAnalyticsResponse(BaseModel):
+    total_users: int
+    active_users: int
+    suspended_users: int
+    total_courses: int
+    total_assignments: int
+    total_submissions: int
+    total_experiments_run: int
+    total_quiz_attempts: int
+    mean_quiz_score_percent: Optional[float] = None
+    total_audit_events: int
+    role_breakdown: List[RoleCountBreakdown]
+
+
 # ============================================================================
 # Teacher Cohort Roster & Analytics Schemas
 # ============================================================================

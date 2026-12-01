@@ -123,3 +123,22 @@ export interface TeacherAnalyticsOverview {
   courses: TeacherCourseAnalyticsItem[];
   domainBreakdown: TeacherDomainBreakdownItem[];
 }
+
+export interface RoleCountBreakdown {
+  role: string;
+  count: number;
+}
+
+export interface AdminEnterpriseAnalytics {
+  totalUsers: number;
+  activeUsers: number;
+  suspendedUsers: number;
+  totalCourses: number;
+  totalAssignments: number;
+  totalSubmissions: number;
+  totalExperimentsRun: number;
+  totalQuizAttempts: number;
+  meanQuizScorePercent?: number | null;
+  totalAuditEvents: number;
+  roleBreakdown: RoleCountBreakdown[];
+}

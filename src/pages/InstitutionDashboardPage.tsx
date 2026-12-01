@@ -15,13 +15,15 @@ import {
 import { StatCard } from '../components/ui/StatCard';
 import { educationService } from '../services/educationService';
 import { AdminUserRecord, AuditLogRecord, CampusTelemetry } from '../types/education';
+import { InstitutionAnalyticsPage } from './InstitutionAnalyticsPage';
 
 export const InstitutionDashboardPage: React.FC = () => {
   const [telemetry, setTelemetry] = useState<CampusTelemetry | null>(null);
   const [users, setUsers] = useState<AdminUserRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'audit'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'audit' | 'analytics'>('overview');
+  const [auditActionFilter, setAuditActionFilter] = useState<string>('all');
 
   // Search & Filter
   const [searchQuery, setSearchQuery] = useState('');
@@ -158,20 +160,20 @@ export const InstitutionDashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Active Seats"
-          value={telemetry ? `${telemetry.studentSeatsAllocated} / ${telemetry.studentSeatsTotal}` : '1,850 / 2,000'}
-          subtitle={telemetry ? `${((telemetry.studentSeatsAllocated / telemetry.studentSeatsTotal) * 100).toFixed(1)}% utilization` : '92.5% utilization'}
+          value={telemetry ? `${telemetry.studentSeatsAllocated} / ${telemetry.studentSeatsTotal}` : '0 / 2000'}
+          subtitle={telemetry ? `${((telemetry.studentSeatsAllocated / telemetry.studentSeatsTotal) * 100).toFixed(1)}% utilization` : 'Loading telemetry...'}
           icon={<Key className="w-4 h-4 text-primary" />}
         />
         <StatCard
           title="Faculty Roster"
-          value={telemetry ? `${telemetry.facultyCount} Instructors` : '42 Instructors'}
-          subtitle={`${telemetry?.activeCourses || 14} active courses`}
+          value={telemetry ? `${telemetry.facultyCount} Instructors` : '0 Instructors'}
+          subtitle={`${telemetry?.activeCourses ?? 0} active courses`}
           icon={<Database className="w-4 h-4 text-secondary" />}
         />
         <StatCard
           title="Simulations Run"
-          value={telemetry ? telemetry.totalExperimentsRun.toLocaleString() : '142,890'}
-          change="+24% YoY"
+          value={telemetry ? telemetry.totalExperimentsRun.toLocaleString() : '0'}
+          subtitle="Persisted laboratory records"
           isPositive
           icon={<Activity className="w-4 h-4 text-emerald-500" />}
         />
@@ -208,6 +210,14 @@ export const InstitutionDashboardPage: React.FC = () => {
           }`}
         >
           Security Audit Logs ({auditLogs.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('analytics')}
+          className={`px-4 py-2 text-label-md font-semibold border-b-2 transition-colors whitespace-nowrap ${
+            activeTab === 'analytics' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'
+          }`}
+        >
+          Enterprise Analytics
         </button>
       </div>
 
@@ -364,9 +374,43 @@ export const InstitutionDashboardPage: React.FC = () => {
       {/* Tab 3: Security Audit Logs Feed */}
       {activeTab === 'audit' && (
         <div className="bg-surface-container-lowest border border-surface-container-low rounded-xl p-5 space-y-4 shadow-sm">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-wrap justify-between items-center gap-3">
             <h3 className="text-sm font-semibold text-on-surface">Administrative Audit Trail</h3>
-            <span className="font-code-sm text-xs text-outline">{auditLogs.length} Events Logged</span>
+            <div className="flex items-center gap-2">
+              <select
+                value={auditActionFilter}
+                onChange={async (e) => {
+                  const val = e.target.value;
+                  setAuditActionFilter(val);
+                  const logs = await educationService.getAuditLogs(50, val);
+                  setAuditLogs(logs);
+                }}
+                className="px-2.5 py-1 rounded-lg bg-surface-container-low border border-surface-container text-xs text-on-surface"
+              >
+                <option value="all">All Actions</option>
+                <option value="user_role_updated">user_role_updated</option>
+                <option value="user_status_toggled">user_status_toggled</option>
+                <option value="submission_graded">submission_graded</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => {
+                  const csv = educationService.buildAuditLogsCsv(auditLogs);
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.download = `Proton_Audit_Log_${new Date().toISOString().split('T')[0]}.csv`;
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  URL.revokeObjectURL(url);
+                }}
+                className="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs font-semibold text-on-surface border border-surface-container-high"
+              >
+                Export Audit CSV
+              </button>
+            </div>
           </div>
 
           <div className="divide-y divide-surface-container-low">
@@ -397,6 +441,9 @@ export const InstitutionDashboardPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Tab 4: Enterprise Analytics */}
+      {activeTab === 'analytics' && <InstitutionAnalyticsPage />}
 
       {/* Modal: Change Role */}
       {editingUser && (

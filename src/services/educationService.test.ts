@@ -111,4 +111,25 @@ describe('EducationService Frontend Client', () => {
     expect(csv).toContain('CHEM-101');
     expect(csv).toContain('84.0');
   });
+
+  it('maps enterprise admin analytics and builds formula-safe audit CSV', async () => {
+    const csv = educationService.buildAuditLogsCsv([
+      {
+        id: 'log-1',
+        actorId: 'adm-1',
+        actorName: '+Admin',
+        action: 'user_role_updated',
+        targetType: 'user',
+        targetId: 'usr-9',
+        detailsJson: '{"role":"teacher"}',
+        createdAt: '2026-12-01T00:00:00Z',
+      },
+    ]);
+    expect(csv).toContain("\"\'+Admin\"");
+    expect(csv).toContain('user_role_updated');
+
+    const analytics = await educationService.getAdminAnalytics();
+    expect(analytics.roleBreakdown.length).toBeGreaterThan(0);
+    expect(typeof analytics.totalUsers).toBe('number');
+  });
 });
