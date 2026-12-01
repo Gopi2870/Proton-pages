@@ -33,6 +33,7 @@ import { CoupledSpectroscopyWorkstation } from '../components/chemistry/spectros
 import { ReferenceHandbookWorkstation } from '../components/chemistry/reference/ReferenceHandbookWorkstation';
 import { RetrosynthesisWorkstation } from '../components/chemistry/retrosynthesis/RetrosynthesisWorkstation';
 import { ElectrolyteActivityWorkstation } from '../components/chemistry/electrolyte/ElectrolyteActivityWorkstation';
+import { ReactorDesignWorkstation } from '../components/chemistry/reactors/ReactorDesignWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -68,6 +69,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'reference-handbook'
     | 'retrosynthesis'
     | 'electrolyte-activity'
+    | 'reactor-design'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -167,6 +169,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #27: Organic Retrosynthesis & Protecting Group Planner'
                   : activeRig === 'electrolyte-activity'
                   ? 'Rig #28: Electrolyte Activity & Kohlrausch Conductivity Lab'
+                  : activeRig === 'reactor-design'
+                  ? 'Rig #29: Chemical Reactor CSTR vs. PFR Levenspiel Design'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -469,6 +473,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Electrolyte & Debye-Hückel
             </button>
+            <button
+              onClick={() => setActiveRig('reactor-design')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'reactor-design'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              CSTR / PFR Reactors
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -485,7 +499,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'electrolyte-activity' ? (
+      {activeRig === 'reactor-design' ? (
+        <ReactorDesignWorkstation />
+      ) : activeRig === 'electrolyte-activity' ? (
         <ElectrolyteActivityWorkstation />
       ) : activeRig === 'retrosynthesis' ? (
         <RetrosynthesisWorkstation />
