@@ -29,6 +29,7 @@ import { OrganometallicWorkstation } from '../components/chemistry/organometalli
 import { SolidStateBandWorkstation } from '../components/chemistry/solid-state/SolidStateBandWorkstation';
 import { BioinorganicWorkstation } from '../components/chemistry/bioinorganic/BioinorganicWorkstation';
 import { PericyclicWorkstation } from '../components/chemistry/pericyclic/PericyclicWorkstation';
+import { CoupledSpectroscopyWorkstation } from '../components/chemistry/spectroscopy/CoupledSpectroscopyWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -60,6 +61,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'solid-state-band'
     | 'bioinorganic'
     | 'pericyclic-fmo'
+    | 'coupled-spectroscopy'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -151,6 +153,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #23: Bioinorganic Metalloenzymes & Cooperativity'
                   : activeRig === 'pericyclic-fmo'
                   ? 'Rig #24: Woodward-Hoffmann Pericyclic & FMO Analyzer'
+                  : activeRig === 'coupled-spectroscopy'
+                  ? 'Rig #25: Coupled NMR + FTIR + EI-MS Elucidation Lab'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -413,6 +417,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Woodward-Hoffmann FMO
             </button>
+            <button
+              onClick={() => setActiveRig('coupled-spectroscopy')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'coupled-spectroscopy'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Coupled NMR/FTIR/MS
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -429,7 +443,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'pericyclic-fmo' ? (
+      {activeRig === 'coupled-spectroscopy' ? (
+        <CoupledSpectroscopyWorkstation />
+      ) : activeRig === 'pericyclic-fmo' ? (
         <PericyclicWorkstation />
       ) : activeRig === 'bioinorganic' ? (
         <BioinorganicWorkstation />
