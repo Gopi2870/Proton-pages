@@ -61,6 +61,7 @@ from services.chemistry.app.api.v1.endpoints.retrosynthesis import router as ret
 from services.chemistry.app.api.v1.endpoints.electrolyte import router as electrolyte_router
 from services.chemistry.app.api.v1.endpoints.reactor_design import router as reactor_design_router
 from services.chemistry.app.api.v1.endpoints.asymmetric_catalysis import router as asymmetric_catalysis_router
+from services.chemistry.app.api.v1.endpoints.distillation import router as distillation_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -123,6 +124,7 @@ api_v1_router.include_router(retrosynthesis_router, prefix="/chemistry")
 api_v1_router.include_router(electrolyte_router, prefix="/chemistry")
 api_v1_router.include_router(reactor_design_router, prefix="/chemistry")
 api_v1_router.include_router(asymmetric_catalysis_router, prefix="/chemistry")
+api_v1_router.include_router(distillation_router, prefix="/chemistry")
 api_v1_router.include_router(search_router, prefix="/chemistry")
 
 # User persistence, auth, bookmarks, virtual lab notebook, and education platform

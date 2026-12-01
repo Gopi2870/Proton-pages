@@ -1,0 +1,85 @@
+"""
+Curated Antoine Vapor-Pressure Constants (log10(P_mmHg) = A - B / (T_C + C))
+and Binary Distillation Feed Presets.
+"""
+from typing import Tuple
+
+ANTOINE_COMPONENTS: Tuple[dict, ...] = (
+    {"id": "comp-pentane", "name": "n-Pentane", "formula": "C5H12", "mw": 72.15, "bp_c": 36.1, "antoine_a": 6.87632, "antoine_b": 1075.78, "antoine_c": 233.205, "dh_vap_kj_mol": 25.8},
+    {"id": "comp-acetone", "name": "Acetone", "formula": "C3H6O", "mw": 58.08, "bp_c": 56.1, "antoine_a": 7.11714, "antoine_b": 1210.595, "antoine_c": 229.664, "dh_vap_kj_mol": 29.1},
+    {"id": "comp-ch2cl2", "name": "Dichloromethane", "formula": "CH2Cl2", "mw": 84.93, "bp_c": 39.6, "antoine_a": 7.40916, "antoine_b": 1325.938, "antoine_c": 252.616, "dh_vap_kj_mol": 28.1},
+    {"id": "comp-chcl3", "name": "Chloroform", "formula": "CHCl3", "mw": 119.38, "bp_c": 61.2, "antoine_a": 6.95465, "antoine_b": 1170.966, "antoine_c": 226.232, "dh_vap_kj_mol": 29.2},
+    {"id": "comp-hexane", "name": "n-Hexane", "formula": "C6H14", "mw": 86.18, "bp_c": 68.7, "antoine_a": 6.91058, "antoine_b": 1189.64, "antoine_c": 226.280, "dh_vap_kj_mol": 28.9},
+    {"id": "comp-methanol", "name": "Methanol", "formula": "CH3OH", "mw": 32.04, "bp_c": 64.7, "antoine_a": 8.08097, "antoine_b": 1582.271, "antoine_c": 239.726, "dh_vap_kj_mol": 35.2},
+    {"id": "comp-ethanol", "name": "Ethanol", "formula": "C2H5OH", "mw": 46.07, "bp_c": 78.4, "antoine_a": 8.11220, "antoine_b": 1592.864, "antoine_c": 226.184, "dh_vap_kj_mol": 38.6},
+    {"id": "comp-etoac", "name": "Ethyl Acetate", "formula": "C4H8O2", "mw": 88.11, "bp_c": 77.1, "antoine_a": 7.10179, "antoine_b": 1244.951, "antoine_c": 217.881, "dh_vap_kj_mol": 31.9},
+    {"id": "comp-benzene", "name": "Benzene", "formula": "C6H6", "mw": 78.11, "bp_c": 80.1, "antoine_a": 6.87987, "antoine_b": 1196.760, "antoine_c": 219.161, "dh_vap_kj_mol": 30.7},
+    {"id": "comp-heptane", "name": "n-Heptane", "formula": "C7H16", "mw": 100.20, "bp_c": 98.4, "antoine_a": 6.89386, "antoine_b": 1264.37, "antoine_c": 216.636, "dh_vap_kj_mol": 31.8},
+    {"id": "comp-water", "name": "Water", "formula": "H2O", "mw": 18.02, "bp_c": 100.0, "antoine_a": 8.07131, "antoine_b": 1730.630, "antoine_c": 233.426, "dh_vap_kj_mol": 40.66},
+    {"id": "comp-toluene", "name": "Toluene", "formula": "C7H8", "mw": 92.14, "bp_c": 110.6, "antoine_a": 6.95087, "antoine_b": 1342.310, "antoine_c": 219.187, "dh_vap_kj_mol": 33.2},
+    {"id": "comp-octane", "name": "n-Octane", "formula": "C8H18", "mw": 114.23, "bp_c": 125.6, "antoine_a": 6.91874, "antoine_b": 1351.756, "antoine_c": 209.100, "dh_vap_kj_mol": 34.4},
+    {"id": "comp-oxylene", "name": "o-Xylene", "formula": "C8H10", "mw": 106.17, "bp_c": 144.4, "antoine_a": 6.99891, "antoine_b": 1474.679, "antoine_c": 213.686, "dh_vap_kj_mol": 36.2},
+)
+
+BINARY_COLUMN_PRESETS: Tuple[dict, ...] = (
+    {
+        "id": "mix-benzene-toluene",
+        "name": "Benzene / Toluene (Classic Ideal Aromatics)",
+        "light_key_id": "comp-benzene",
+        "heavy_key_id": "comp-toluene",
+        "margules_a12": 0.0,
+        "margules_a21": 0.0,
+        "default_zf": 0.45,
+        "default_xd": 0.94,
+        "default_xw": 0.05,
+        "default_reflux_ratio": 2.4,
+    },
+    {
+        "id": "mix-hexane-heptane",
+        "name": "n-Hexane / n-Heptane (Paraffin Splitter)",
+        "light_key_id": "comp-hexane",
+        "heavy_key_id": "comp-heptane",
+        "margules_a12": 0.02,
+        "margules_a21": 0.02,
+        "default_zf": 0.50,
+        "default_xd": 0.95,
+        "default_xw": 0.06,
+        "default_reflux_ratio": 2.6,
+    },
+    {
+        "id": "mix-pentane-hexane",
+        "name": "n-Pentane / n-Hexane (Light Ends Stabilizer)",
+        "light_key_id": "comp-pentane",
+        "heavy_key_id": "comp-hexane",
+        "margules_a12": 0.01,
+        "margules_a21": 0.01,
+        "default_zf": 0.40,
+        "default_xd": 0.96,
+        "default_xw": 0.04,
+        "default_reflux_ratio": 2.0,
+    },
+    {
+        "id": "mix-methanol-water",
+        "name": "Methanol / Water (Solvent Recovery Tower)",
+        "light_key_id": "comp-methanol",
+        "heavy_key_id": "comp-water",
+        "margules_a12": 0.72,
+        "margules_a21": 0.48,
+        "default_zf": 0.38,
+        "default_xd": 0.94,
+        "default_xw": 0.03,
+        "default_reflux_ratio": 1.9,
+    },
+    {
+        "id": "mix-toluene-oxylene",
+        "name": "Toluene / o-Xylene (BTX Fractionator)",
+        "light_key_id": "comp-toluene",
+        "heavy_key_id": "comp-oxylene",
+        "margules_a12": 0.03,
+        "margules_a21": 0.03,
+        "default_zf": 0.50,
+        "default_xd": 0.93,
+        "default_xw": 0.07,
+        "default_reflux_ratio": 2.2,
+    },
+)

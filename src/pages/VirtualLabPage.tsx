@@ -35,6 +35,7 @@ import { RetrosynthesisWorkstation } from '../components/chemistry/retrosynthesi
 import { ElectrolyteActivityWorkstation } from '../components/chemistry/electrolyte/ElectrolyteActivityWorkstation';
 import { ReactorDesignWorkstation } from '../components/chemistry/reactors/ReactorDesignWorkstation';
 import { AsymmetricCatalysisWorkstation } from '../components/chemistry/catalysis/AsymmetricCatalysisWorkstation';
+import { DistillationWorkstation } from '../components/chemistry/distillation/DistillationWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -72,6 +73,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'electrolyte-activity'
     | 'reactor-design'
     | 'asymmetric-catalysis'
+    | 'distillation-vle'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -175,6 +177,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #29: Chemical Reactor CSTR vs. PFR Levenspiel Design'
                   : activeRig === 'asymmetric-catalysis'
                   ? 'Rig #30: Asymmetric Catalysis & Chiral HPLC Simulator'
+                  : activeRig === 'distillation-vle'
+                  ? 'Rig #31: McCabe-Thiele Fractional Distillation & Antoine VLE'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -497,6 +501,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Asymmetric Catalysis
             </button>
+            <button
+              onClick={() => setActiveRig('distillation-vle')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'distillation-vle'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              McCabe-Thiele Distillation
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -513,7 +527,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'asymmetric-catalysis' ? (
+      {activeRig === 'distillation-vle' ? (
+        <DistillationWorkstation />
+      ) : activeRig === 'asymmetric-catalysis' ? (
         <AsymmetricCatalysisWorkstation />
       ) : activeRig === 'reactor-design' ? (
         <ReactorDesignWorkstation />
