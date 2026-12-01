@@ -28,6 +28,7 @@ import { ChemicalSafetyWorkstation } from '../components/chemistry/safety/Chemic
 import { OrganometallicWorkstation } from '../components/chemistry/organometallic/OrganometallicWorkstation';
 import { SolidStateBandWorkstation } from '../components/chemistry/solid-state/SolidStateBandWorkstation';
 import { BioinorganicWorkstation } from '../components/chemistry/bioinorganic/BioinorganicWorkstation';
+import { PericyclicWorkstation } from '../components/chemistry/pericyclic/PericyclicWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -58,6 +59,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'organometallic-catalysis'
     | 'solid-state-band'
     | 'bioinorganic'
+    | 'pericyclic-fmo'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -147,6 +149,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #22: Solid-State Band Structure & Doping Lab'
                   : activeRig === 'bioinorganic'
                   ? 'Rig #23: Bioinorganic Metalloenzymes & Cooperativity'
+                  : activeRig === 'pericyclic-fmo'
+                  ? 'Rig #24: Woodward-Hoffmann Pericyclic & FMO Analyzer'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -399,6 +403,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Bioinorganic Metalloenzymes
             </button>
+            <button
+              onClick={() => setActiveRig('pericyclic-fmo')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'pericyclic-fmo'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Woodward-Hoffmann FMO
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -415,7 +429,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'bioinorganic' ? (
+      {activeRig === 'pericyclic-fmo' ? (
+        <PericyclicWorkstation />
+      ) : activeRig === 'bioinorganic' ? (
         <BioinorganicWorkstation />
       ) : activeRig === 'solid-state-band' ? (
         <SolidStateBandWorkstation />
