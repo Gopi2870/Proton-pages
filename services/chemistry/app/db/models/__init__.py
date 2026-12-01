@@ -13,6 +13,11 @@ from services.chemistry.app.db.models.education import (
     AssignmentSubmission,
     AuditLog,
 )
+from services.chemistry.app.db.models.assessment import (
+    QuizAttempt,
+    DomainMastery,
+    UserAchievement,
+)
 
 __all__ = [
     "Base",
@@ -25,4 +30,7 @@ __all__ = [
     "Assignment",
     "AssignmentSubmission",
     "AuditLog",
+    "QuizAttempt",
+    "DomainMastery",
+    "UserAchievement",
 ]

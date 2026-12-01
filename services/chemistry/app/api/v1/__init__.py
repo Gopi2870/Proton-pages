@@ -51,6 +51,7 @@ from services.chemistry.app.api.v1.endpoints.semi_empirical import router as sem
 from services.chemistry.app.api.v1.endpoints.cheminformatics import router as cheminformatics_router
 from services.chemistry.app.api.v1.endpoints.atmospheric_aerosol import router as atmospheric_aerosol_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
+from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.admin import router as admin_router
 
 api_v1_router = APIRouter(prefix="/api/v1")
@@ -107,6 +108,7 @@ api_v1_router.include_router(bookmarks_router)
 api_v1_router.include_router(experiments_router)
 api_v1_router.include_router(education_router)
 api_v1_router.include_router(education_problems_router)
+api_v1_router.include_router(quizzes_router)
 api_v1_router.include_router(admin_router)
 
 
