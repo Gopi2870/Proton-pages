@@ -2,14 +2,18 @@
 User and Authentication Schemas.
 """
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
+
+ALLOWED_SELF_REGISTER_ROLES = ("student", "researcher")
+ALL_VALID_ROLES = Literal["student", "teacher", "instructor", "researcher", "admin"]
+
 
 class UserBase(BaseModel):
     email: EmailStr = Field(..., description="User's valid email address")
     username: str = Field(..., min_length=3, max_length=50, pattern=r"^[a-zA-Z0-9_\-]+$")
     full_name: str = Field(..., min_length=1, max_length=100)
-    role: str = Field(default="student", description="Role: student, teacher, researcher, admin")
+    role: str = Field(default="student", description="Self-registration supports 'student' or 'researcher'")
     institution: Optional[str] = Field(default=None, max_length=128)
     department: Optional[str] = Field(default=None, max_length=128)
 

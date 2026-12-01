@@ -2,7 +2,7 @@
 Pydantic Schemas for Education Dashboards, Courses, Assignments, and Administrative Controls.
 """
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -85,7 +85,10 @@ class SubmissionCreate(BaseModel):
 class SubmissionGradeRequest(BaseModel):
     score: float = Field(..., ge=0.0)
     teacher_feedback: Optional[str] = None
-    status: str = Field("graded", description="graded, revision_requested")
+    status: Literal["graded", "revision_requested", "returned"] = Field(
+        "graded",
+        description="graded, revision_requested, returned",
+    )
 
 
 class SubmissionResponse(BaseModel):
@@ -124,7 +127,10 @@ class UserAdminResponse(BaseModel):
 
 
 class UserRoleUpdateRequest(BaseModel):
-    role: str = Field(..., description="student, teacher, researcher, admin")
+    role: Literal["student", "teacher", "instructor", "researcher", "admin"] = Field(
+        ...,
+        description="student, teacher, instructor, researcher, admin",
+    )
     institution: Optional[str] = None
     department: Optional[str] = None
 

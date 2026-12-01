@@ -17,7 +17,7 @@ target_metadata = Base.metadata
 def get_url():
     return os.getenv(
         "DATABASE_URL",
-        config.get_main_option("sqlalchemy.url", "postgresql://proton:proton_secret@localhost:5432/proton_pages")
+        config.get_main_option("sqlalchemy.url", "sqlite:///./proton_pages_dev.db")
     )
 
 def run_migrations_offline() -> None:
