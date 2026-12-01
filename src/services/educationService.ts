@@ -11,6 +11,7 @@ import {
   AdminUserRecord,
   AuditLogRecord,
   CampusTelemetry,
+  AdminEnterpriseAnalytics,
   TeacherStudentRosterItem,
   TeacherAnalyticsOverview,
 } from '../types/education';
@@ -662,12 +663,75 @@ export const educationService = {
     return mapAdminUser(res.data);
   },
 
-  async getAuditLogs(limit = 50): Promise<AuditLogRecord[]> {
+  async getAuditLogs(limit = 50, action?: string): Promise<AuditLogRecord[]> {
+    const query = new URLSearchParams({ limit: String(limit) });
+    if (action && action !== 'all') {
+      query.set('action', action);
+    }
     const res = await apiClient.get<any[]>(
-      `/admin/audit-logs?limit=${limit}`,
+      `/admin/audit-logs?${query.toString()}`,
       FALLBACK_AUDIT_LOGS
     );
     return (res.data || []).map(mapAuditLog);
+  },
+
+  async getAdminAnalytics(): Promise<AdminEnterpriseAnalytics> {
+    const fallbackRaw = {
+      total_users: FALLBACK_ADMIN_USERS.length,
+      active_users: FALLBACK_ADMIN_USERS.filter((u) => u.isActive).length,
+      suspended_users: FALLBACK_ADMIN_USERS.filter((u) => !u.isActive).length,
+      total_courses: 3,
+      total_assignments: FALLBACK_ASSIGNMENTS.length,
+      total_submissions: FALLBACK_SUBMISSIONS.length,
+      total_experiments_run: 0,
+      total_quiz_attempts: 0,
+      mean_quiz_score_percent: null,
+      total_audit_events: FALLBACK_AUDIT_LOGS.length,
+      role_breakdown: [
+        { role: 'admin', count: 1 },
+        { role: 'student', count: 2 },
+        { role: 'teacher', count: 1 },
+      ],
+    };
+    const res = await apiClient.get<any>('/admin/analytics', fallbackRaw);
+    const d = res.data || fallbackRaw;
+    return {
+      totalUsers: d.total_users ?? 0,
+      activeUsers: d.active_users ?? 0,
+      suspendedUsers: d.suspended_users ?? 0,
+      totalCourses: d.total_courses ?? 0,
+      totalAssignments: d.total_assignments ?? 0,
+      totalSubmissions: d.total_submissions ?? 0,
+      totalExperimentsRun: d.total_experiments_run ?? 0,
+      totalQuizAttempts: d.total_quiz_attempts ?? 0,
+      meanQuizScorePercent: d.mean_quiz_score_percent ?? null,
+      totalAuditEvents: d.total_audit_events ?? 0,
+      roleBreakdown: (d.role_breakdown || []).map((r: any) => ({
+        role: r.role,
+        count: r.count,
+      })),
+    };
+  },
+
+  buildAuditLogsCsv(logs: AuditLogRecord[]): string {
+    const sanitize = (v: unknown) => {
+      const s = v === null || v === undefined ? '' : String(v);
+      const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const header = ['Timestamp', 'Action', 'Actor', 'Target Type', 'Target ID', 'Details', 'IP Address'].join(',');
+    const rows = logs.map((l) =>
+      [
+        sanitize(l.createdAt),
+        sanitize(l.action),
+        sanitize(l.actorName || l.actorId),
+        sanitize(l.targetType),
+        sanitize(l.targetId),
+        sanitize(l.detailsJson || ''),
+        sanitize(l.ipAddress || ''),
+      ].join(',')
+    );
+    return [header, ...rows].join('\n');
   },
 
   async getCampusStats(): Promise<CampusTelemetry> {
