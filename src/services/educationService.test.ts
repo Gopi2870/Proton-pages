@@ -57,4 +57,36 @@ describe('EducationService Frontend Client', () => {
     expect(auditLogs.length).toBeGreaterThanOrEqual(1);
     expect(auditLogs[0].action).toBeDefined();
   });
+
+  it('normalizes snake_case backend payloads into camelCase frontend models', async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify([
+          {
+            id: 'enr-live-1',
+            course_id: 'crs-live-1',
+            course_code: 'CHEM-401',
+            course_title: 'Physical Organic Chemistry',
+            student_id: 'stu-1',
+            student_name: 'Ada Lovelace',
+            status: 'active',
+            progress_percent: 88.5,
+            grade_letter: 'A',
+            enrolled_at: '2026-10-01T00:00:00Z'
+          }
+        ]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )) as typeof fetch;
+
+    try {
+      const courses = await educationService.getStudentCourses();
+      expect(courses[0].courseCode).toBe('CHEM-401');
+      expect(courses[0].courseTitle).toBe('Physical Organic Chemistry');
+      expect(courses[0].progressPercent).toBe(88.5);
+      expect(courses[0].gradeLetter).toBe('A');
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });

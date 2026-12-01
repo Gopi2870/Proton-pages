@@ -5,7 +5,7 @@ import json
 import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from services.chemistry.app.db.session import get_db
@@ -17,7 +17,11 @@ from services.chemistry.app.db.models.education import (
     AssignmentSubmission,
     AuditLog,
 )
-from services.chemistry.app.core.dependencies import get_current_user_or_guest, require_role
+from services.chemistry.app.core.dependencies import (
+    DEFAULT_GUEST_ID,
+    get_current_user_or_guest,
+    require_role,
+)
 from services.chemistry.app.schemas.education import (
     CourseCreate,
     CourseResponse,
@@ -138,6 +142,7 @@ def get_student_courses(
 
 @router.get("/student/assignments", response_model=List[AssignmentResponse])
 def get_student_assignments(
+    course_id: Optional[str] = Query(None, description="Optional course filter"),
     current_user: User = Depends(get_current_user_or_guest),
     db: Session = Depends(get_db)
 ):
@@ -146,6 +151,12 @@ def get_student_assignments(
     student_course_ids = [
         e.course_id for e in db.query(CourseEnrollment).filter(CourseEnrollment.student_id == current_user.id).all()
     ]
+    if course_id:
+        student_course_ids = [cid for cid in student_course_ids if cid == course_id]
+
+    if not student_course_ids:
+        return []
+
     assignments = (
         db.query(Assignment)
         .filter(Assignment.course_id.in_(student_course_ids))
@@ -212,6 +223,38 @@ def submit_assignment(
     )
 
 
+def _verify_course_instructor_access(course: Course, user: User) -> None:
+    """Ensure the authenticated user is the course instructor, an admin, or accessing a seeded demo course as faculty."""
+    if user.role == "admin":
+        return
+    if course.instructor_id == user.id:
+        return
+    if course.instructor_id == DEFAULT_GUEST_ID and user.role in ("teacher", "instructor"):
+        return
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Access forbidden: Only the course instructor or an administrator may manage this course.",
+    )
+
+
+def _serialize_submission(s: AssignmentSubmission, assignment: Assignment) -> SubmissionResponse:
+    return SubmissionResponse(
+        id=s.id,
+        assignment_id=s.assignment_id,
+        assignment_title=assignment.title,
+        student_id=s.student_id,
+        student_name=s.student.full_name if s.student else "Student",
+        experiment_record_id=s.experiment_record_id,
+        submission_data_json=s.submission_data_json,
+        status=s.status,
+        score=s.score,
+        max_points=assignment.max_points,
+        teacher_feedback=s.teacher_feedback,
+        submitted_at=s.submitted_at.isoformat(),
+        graded_at=s.graded_at.isoformat() if s.graded_at else None,
+    )
+
+
 # ============================================================================
 # Educator / Teacher Endpoints
 # ============================================================================
@@ -220,8 +263,11 @@ def get_teacher_courses(
     current_user: User = Depends(require_role("teacher", "instructor")),
     db: Session = Depends(get_db)
 ):
-    """List courses managed by the educator."""
-    courses = db.query(Course).all()
+    """List courses managed by the educator (or all courses for admin)."""
+    query = db.query(Course)
+    if current_user.role != "admin":
+        query = query.filter(Course.instructor_id.in_([current_user.id, DEFAULT_GUEST_ID]))
+    courses = query.all()
     return [
         CourseResponse(
             id=c.id,
@@ -286,6 +332,7 @@ def create_assignment(
     course = db.query(Course).filter(Course.id == payload.course_id).first()
     if not course:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Target course not found.")
+    _verify_course_instructor_access(course, current_user)
 
     assignment = Assignment(
         id=str(uuid.uuid4()),
@@ -315,6 +362,38 @@ def create_assignment(
     )
 
 
+@router.get("/teacher/submissions", response_model=List[SubmissionResponse])
+def get_teacher_submissions(
+    assignment_id: Optional[str] = Query(None, description="Optional assignment ID filter"),
+    current_user: User = Depends(require_role("teacher", "instructor")),
+    db: Session = Depends(get_db),
+):
+    """Retrieve student submissions across courses taught by the authenticated educator."""
+    if assignment_id:
+        assignment = db.query(Assignment).filter(Assignment.id == assignment_id).first()
+        if not assignment:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found.")
+        _verify_course_instructor_access(assignment.course, current_user)
+        submissions = db.query(AssignmentSubmission).filter(AssignmentSubmission.assignment_id == assignment_id).all()
+        return [_serialize_submission(s, assignment) for s in submissions]
+
+    course_query = db.query(Course)
+    if current_user.role != "admin":
+        course_query = course_query.filter(Course.instructor_id.in_([current_user.id, DEFAULT_GUEST_ID]))
+    allowed_course_ids = [c.id for c in course_query.all()]
+    if not allowed_course_ids:
+        return []
+
+    submissions = (
+        db.query(AssignmentSubmission)
+        .join(Assignment, AssignmentSubmission.assignment_id == Assignment.id)
+        .filter(Assignment.course_id.in_(allowed_course_ids))
+        .order_by(AssignmentSubmission.submitted_at.desc())
+        .all()
+    )
+    return [_serialize_submission(s, s.assignment) for s in submissions]
+
+
 @router.get("/teacher/assignments/{assignment_id}/submissions", response_model=List[SubmissionResponse])
 def get_assignment_submissions(
     assignment_id: str,
@@ -325,26 +404,10 @@ def get_assignment_submissions(
     assignment = db.query(Assignment).filter(Assignment.id == assignment_id).first()
     if not assignment:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found.")
+    _verify_course_instructor_access(assignment.course, current_user)
 
     submissions = db.query(AssignmentSubmission).filter(AssignmentSubmission.assignment_id == assignment_id).all()
-    return [
-        SubmissionResponse(
-            id=s.id,
-            assignment_id=s.assignment_id,
-            assignment_title=assignment.title,
-            student_id=s.student_id,
-            student_name=s.student.full_name if s.student else "Student",
-            experiment_record_id=s.experiment_record_id,
-            submission_data_json=s.submission_data_json,
-            status=s.status,
-            score=s.score,
-            max_points=assignment.max_points,
-            teacher_feedback=s.teacher_feedback,
-            submitted_at=s.submitted_at.isoformat(),
-            graded_at=s.graded_at.isoformat() if s.graded_at else None,
-        )
-        for s in submissions
-    ]
+    return [_serialize_submission(s, assignment) for s in submissions]
 
 
 @router.post("/teacher/submissions/{submission_id}/grade", response_model=SubmissionResponse)
@@ -358,6 +421,14 @@ def grade_submission(
     submission = db.query(AssignmentSubmission).filter(AssignmentSubmission.id == submission_id).first()
     if not submission:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Submission not found.")
+    _verify_course_instructor_access(submission.assignment.course, current_user)
+
+    if payload.score > submission.assignment.max_points:
+        status_422 = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422)
+        raise HTTPException(
+            status_code=status_422,
+            detail=f"Score ({payload.score}) cannot exceed assignment max_points ({submission.assignment.max_points}).",
+        )
 
     submission.score = payload.score
     submission.teacher_feedback = payload.teacher_feedback
@@ -376,18 +447,4 @@ def grade_submission(
     db.commit()
     db.refresh(submission)
 
-    return SubmissionResponse(
-        id=submission.id,
-        assignment_id=submission.assignment_id,
-        assignment_title=submission.assignment.title,
-        student_id=submission.student_id,
-        student_name=submission.student.full_name if submission.student else "Student",
-        experiment_record_id=submission.experiment_record_id,
-        submission_data_json=submission.submission_data_json,
-        status=submission.status,
-        score=submission.score,
-        max_points=submission.assignment.max_points,
-        teacher_feedback=submission.teacher_feedback,
-        submitted_at=submission.submitted_at.isoformat(),
-        graded_at=submission.graded_at.isoformat() if submission.graded_at else None,
-    )
+    return _serialize_submission(submission, submission.assignment)

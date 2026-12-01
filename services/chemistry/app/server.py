@@ -1,6 +1,14 @@
 """
 FastAPI Server Entry Point for Proton Pages Chemistry Gateway.
 """
+import sys
+from pathlib import Path
+
+# Ensure services/chemistry is in sys.path so 'app' subpackages are resolvable from any working directory
+chemistry_dir = Path(__file__).resolve().parent.parent
+if str(chemistry_dir) not in sys.path:
+    sys.path.insert(0, str(chemistry_dir))
+
 import time
 import uuid
 import logging
@@ -35,16 +43,16 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json"
     )
 
-    # Configure CORS
+    # Configure explicit CORS origins (avoid wildcard origins with allow_credentials=True)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=config.CORS_ORIGINS,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-ID", "Accept"],
     )
 
-    # Request Correlation & Timing Middleware
+    # Request Correlation, Timing & Security Headers Middleware
     @app.middleware("http")
     async def correlation_and_timing_middleware(request: Request, call_next):
         req_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
@@ -55,6 +63,10 @@ def create_app() -> FastAPI:
         process_time = time.perf_counter() - start_time
         response.headers["X-Request-ID"] = req_id
         response.headers["X-Process-Time"] = f"{process_time:.4f}s"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
 
         logger.info(
             f"req_id={req_id} method={request.method} path={request.url.path} "

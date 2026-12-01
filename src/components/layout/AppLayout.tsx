@@ -4,8 +4,9 @@ import { Header } from './Header';
 import { CommandPalette } from './CommandPalette';
 import { NotificationsModal } from './NotificationsModal';
 import { SettingsModal } from './SettingsModal';
-import { NavigationPath, UserProfile } from '../../types/navigation';
-import { CURRENT_USER } from '../../services/users';
+import { AuthModal } from '../auth/AuthModal';
+import { NavigationPath } from '../../types/navigation';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface AppLayoutProps {
   currentPath: NavigationPath;
@@ -23,7 +24,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [user] = useState<UserProfile>(CURRENT_USER);
+  const { profile } = useAuth();
 
   // Global keyboard listener for ⌘K and Ctrl+K
   React.useEffect(() => {
@@ -47,7 +48,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
         onNavigate={onNavigate}
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed(!collapsed)}
-        user={user}
+        user={profile}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
@@ -57,12 +58,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
         {/* Top Header */}
         <Header
           currentPath={currentPath}
-          user={user}
+          user={profile}
           collapsed={collapsed}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenAiAsk={() => onNavigate('ai-tutor')}
           onOpenNotifications={() => setNotificationsOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
+          onOpenProfile={() => onNavigate('profile')}
           onOpenMobileSidebar={() => setMobileOpen(true)}
         />
 
@@ -87,8 +89,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
       <SettingsModal
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
-        user={user}
+        user={profile}
       />
+
+      <AuthModal />
     </div>
   );
 };
