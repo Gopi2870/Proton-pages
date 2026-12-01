@@ -27,6 +27,7 @@ import { AtmosphericAerosolWorkstation } from '../components/chemistry/atmospher
 import { ChemicalSafetyWorkstation } from '../components/chemistry/safety/ChemicalSafetyWorkstation';
 import { OrganometallicWorkstation } from '../components/chemistry/organometallic/OrganometallicWorkstation';
 import { SolidStateBandWorkstation } from '../components/chemistry/solid-state/SolidStateBandWorkstation';
+import { BioinorganicWorkstation } from '../components/chemistry/bioinorganic/BioinorganicWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -56,6 +57,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'chemical-safety'
     | 'organometallic-catalysis'
     | 'solid-state-band'
+    | 'bioinorganic'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -143,6 +145,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #21: Organometallic Catalysis & 18e Complex Builder'
                   : activeRig === 'solid-state-band'
                   ? 'Rig #22: Solid-State Band Structure & Doping Lab'
+                  : activeRig === 'bioinorganic'
+                  ? 'Rig #23: Bioinorganic Metalloenzymes & Cooperativity'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -385,6 +389,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Solid-State Band Structure
             </button>
+            <button
+              onClick={() => setActiveRig('bioinorganic')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'bioinorganic'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Bioinorganic Metalloenzymes
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -401,7 +415,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'solid-state-band' ? (
+      {activeRig === 'bioinorganic' ? (
+        <BioinorganicWorkstation />
+      ) : activeRig === 'solid-state-band' ? (
         <SolidStateBandWorkstation />
       ) : activeRig === 'organometallic-catalysis' ? (
         <OrganometallicWorkstation />
