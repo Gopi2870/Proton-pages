@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import secrets
 from typing import Optional
 from fastapi import Depends, HTTPException, Header, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from services.chemistry.app.db.session import get_db
@@ -13,6 +14,7 @@ from services.chemistry.app.db.models.session import UserSession
 from services.chemistry.app.core.security import hash_token, hash_password
 
 DEFAULT_GUEST_ID = "00000000-0000-0000-0000-000000000001"
+bearer_scheme = HTTPBearer(auto_error=False)
 
 def get_or_create_default_guest(db: Session) -> User:
     """Ensure a default local user exists for local exploration without credentials."""
@@ -39,21 +41,27 @@ def get_or_create_default_guest(db: Session) -> User:
     return user
 
 def get_current_user(
-    authorization: Optional[str] = Header(None),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
+    authorization: Optional[str] = Header(None, include_in_schema=False),
     db: Session = Depends(get_db)
 ) -> User:
     """
     Authenticate request via Bearer token in Authorization header.
     Throws HTTP 401 if token is missing, invalid, or expired.
     """
-    if not authorization or not authorization.startswith("Bearer "):
+    token: Optional[str] = None
+    if credentials and credentials.scheme.lower() == "bearer":
+        token = credentials.credentials.strip()
+    elif authorization and authorization.startswith("Bearer "):
+        token = authorization.split("Bearer ", 1)[1].strip()
+
+    if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing or malformed Authorization header. Expected 'Bearer <token>'.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    token = authorization.split("Bearer ", 1)[1].strip()
     token_hashed = hash_token(token)
 
     now = datetime.now(timezone.utc)
@@ -91,16 +99,19 @@ def get_current_user(
     return user
 
 def get_current_user_or_guest(
-    authorization: Optional[str] = Header(None),
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
+    authorization: Optional[str] = Header(None, include_in_schema=False),
     db: Session = Depends(get_db)
 ) -> User:
     """
     Authenticate via Bearer token if present; fallback to default guest user
     if unauthenticated so local UI explorations work smoothly out of the box.
     """
-    if authorization and authorization.startswith("Bearer "):
+    if (credentials and credentials.scheme.lower() == "bearer") or (
+        authorization and authorization.startswith("Bearer ")
+    ):
         try:
-            return get_current_user(authorization=authorization, db=db)
+            return get_current_user(credentials=credentials, authorization=authorization, db=db)
         except HTTPException:
             pass
     return get_or_create_default_guest(db)

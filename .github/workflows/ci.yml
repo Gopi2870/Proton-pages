@@ -53,8 +53,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e "./services/chemistry[test]" email-validator
 
-      - name: Verify Python Syntax & Imports
-        run: python -m compileall -q services/chemistry/app
+      - name: Verify Python Syntax & OpenAPI Security Audit
+        run: |
+          python -m compileall -q services/chemistry/app
+          python scripts/audit_openapi_security.py
 
       - name: Run Pytest Chemistry Verification Suite
         run: |
