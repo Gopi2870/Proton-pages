@@ -8,7 +8,7 @@ from sqlalchemy.orm import sessionmaker, Session
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://proton:proton_secret@localhost:5432/proton_pages"
+    "sqlite:///./proton_pages_dev.db"
 )
 
 # SQLite test compatibility

@@ -87,3 +87,12 @@ class TestDynamicCovalentApi:
         }
         res = client.post("/api/v1/chemistry/dynamic-covalent/exchange-kinetics", json=payload)
         assert res.status_code == 422 or res.status_code == 400
+
+        # Out-of-bounds temperature for DCL simulation
+        payload_dcl = {
+            "motif_id": "imine_condensation",
+            "temperature_k": -100.0,
+            "ph": 25.0,
+        }
+        res_dcl = client.post("/api/v1/chemistry/dynamic-covalent/simulate-dcl", json=payload_dcl)
+        assert res_dcl.status_code == 422 or res_dcl.status_code == 400

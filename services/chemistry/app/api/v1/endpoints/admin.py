@@ -57,6 +57,7 @@ def get_all_users(
 
 
 @router.put("/users/{user_id}/role", response_model=UserAdminResponse)
+@router.patch("/users/{user_id}/role", response_model=UserAdminResponse)
 def update_user_role(
     user_id: str,
     payload: UserRoleUpdateRequest,
@@ -67,6 +68,12 @@ def update_user_role(
     target_user = db.query(User).filter(User.id == user_id).first()
     if not target_user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+
+    if target_user.id == current_user.id and payload.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Administrators cannot revoke their own admin role.",
+        )
 
     old_role = target_user.role
     target_user.role = payload.role
@@ -101,6 +108,7 @@ def update_user_role(
 
 
 @router.put("/users/{user_id}/status", response_model=UserAdminResponse)
+@router.patch("/users/{user_id}/status", response_model=UserAdminResponse)
 def update_user_status(
     user_id: str,
     payload: UserStatusUpdateRequest,
@@ -111,6 +119,12 @@ def update_user_status(
     target_user = db.query(User).filter(User.id == user_id).first()
     if not target_user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+
+    if target_user.id == current_user.id and not payload.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Administrators cannot deactivate their own active session account.",
+        )
 
     target_user.is_active = payload.is_active
 
@@ -167,18 +181,19 @@ def get_campus_stats(
     current_user: User = Depends(require_role("admin", "teacher")),
     db: Session = Depends(get_db)
 ):
-    """Retrieve campus seat allocation, active courses, and lab telemetry."""
-    user_count = max(1, db.query(User).count())
+    """Retrieve authentic campus seat allocation, active courses, and lab telemetry from the database."""
+    user_count = db.query(User).count()
+    student_count = db.query(User).filter(User.role == "student").count()
     faculty_count = db.query(User).filter(User.role.in_(["teacher", "instructor", "admin"])).count()
     courses_count = db.query(Course).count()
     experiments_count = db.query(ExperimentRecord).count()
 
     return CampusStatsResponse(
         total_users=user_count,
-        student_seats_allocated=min(1850, user_count + 1840),
+        student_seats_allocated=student_count,
         student_seats_total=2000,
-        faculty_count=max(42, faculty_count),
-        active_courses=max(14, courses_count),
-        total_experiments_run=max(14200, experiments_count + 14200),
+        faculty_count=faculty_count,
+        active_courses=courses_count,
+        total_experiments_run=experiments_count,
         ferpa_compliant=True,
     )

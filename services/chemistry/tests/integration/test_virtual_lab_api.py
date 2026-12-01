@@ -76,3 +76,14 @@ def test_titration_validation_error(client):
     }
     response = client.post("/api/v1/chemistry/lab/titration-simulate", json=payload)
     assert response.status_code == 422
+
+
+def test_calorimetry_validation_error(client):
+    """Verify 422 error on out-of-range sample mass."""
+    payload = {
+        "calorimeter_type": "solution_coffee_cup",
+        "sample_key": "cacl2",
+        "sample_mass_g": -5.0,
+    }
+    response = client.post("/api/v1/chemistry/lab/calorimetry-simulate", json=payload)
+    assert response.status_code == 422

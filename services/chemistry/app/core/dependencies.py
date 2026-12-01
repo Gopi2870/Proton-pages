@@ -2,6 +2,7 @@
 Authentication and Context Dependencies for FastAPI endpoints.
 """
 from datetime import datetime, timezone
+import secrets
 from typing import Optional
 from fastapi import Depends, HTTPException, Header, status
 from sqlalchemy.orm import Session
@@ -22,7 +23,7 @@ def get_or_create_default_guest(db: Session) -> User:
             email="guest@protonpages.org",
             username="guest_researcher",
             full_name="Proton Pages Guest Researcher",
-            hashed_password=hash_password("guest_secret_123!"),
+            hashed_password=hash_password(secrets.token_urlsafe(32)),
             role="student",
             institution="Proton Open Chemistry Lab",
             department="General Chemistry",
@@ -107,11 +108,12 @@ def get_current_user_or_guest(
 
 def require_role(*allowed_roles: str):
     """
-    Enforce role-based access control (RBAC).
-    Admins always bypass role restrictions.
+    Enforce role-based access control (RBAC) for authenticated users.
+    Rejects unauthenticated requests with HTTP 401 and unauthorized roles with HTTP 403.
+    Admins always have administrative access.
     """
-    def role_dependency(user: User = Depends(get_current_user_or_guest)) -> User:
-        if user.role not in allowed_roles and "admin" not in user.role:
+    def role_dependency(user: User = Depends(get_current_user)) -> User:
+        if user.role != "admin" and user.role not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Access forbidden: User role '{user.role}' lacks required authorization ({', '.join(allowed_roles)})."

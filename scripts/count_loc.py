@@ -178,6 +178,26 @@ def analyze_file(filepath: Path):
                     in_block_comment = True
                 continue
 
+        elif ext in [".sh", ".ps1", ".yml", ".yaml", ".toml"]:
+            if stripped.startswith("#"):
+                comment_lines += 1
+                continue
+
+        elif ext in [".sql"]:
+            if in_block_comment:
+                comment_lines += 1
+                if "*/" in stripped:
+                    in_block_comment = False
+                continue
+            if stripped.startswith("/*"):
+                comment_lines += 1
+                if "*/" not in stripped:
+                    in_block_comment = True
+                continue
+            if stripped.startswith("--"):
+                comment_lines += 1
+                continue
+
         code_lines += 1
 
     return {

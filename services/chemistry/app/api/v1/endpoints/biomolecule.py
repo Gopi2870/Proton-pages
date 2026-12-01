@@ -78,7 +78,8 @@ def parse_pdb_stream(payload: PdbParseRequest):
     try:
         return service.parse_pdb_text(payload.pdb_content, calculate_dssp=payload.calculate_dssp)
     except Exception as e:
+        status_422 = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", status.HTTP_422_UNPROCESSABLE_ENTITY)
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status_422,
             detail=f"Failed to parse PDB coordinates: {str(e)}",
         )
