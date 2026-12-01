@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavigationPath, UserProfile } from '../types/navigation';
 import { educationService } from '../services/educationService';
+import { getRoleDisplayLabel } from '../services/authService';
 import { StudentEnrollment, LabAssignment } from '../types/education';
 import { experimentsApi, VirtualExperimentItem, bookmarksApi, ChemicalBookmarkItem } from '../services/api';
 
@@ -46,7 +47,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   useEffect(() => {
     fetchDashboardData();
-  }, []);
+  }, [user.id]);
 
   const pendingAssignments = assignments.filter((a) => !a.submissionCount || a.submissionCount < 50);
 
@@ -76,10 +77,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </span>
               </div>
 
-              {/* Student Role / Permission Verification Badge */}
+              {/* Role / Permission Verification Badge */}
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant text-label-sm font-semibold">
                 <span className="material-symbols-outlined text-[16px]">verified_user</span>
-                <span>Student Access Level • FERPA Protected</span>
+                <span>{getRoleDisplayLabel(user.role)} • FERPA Protected</span>
               </div>
             </div>
 

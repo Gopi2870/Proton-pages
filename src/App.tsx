@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { AppLayout } from './components/layout/AppLayout';
-import { NavigationPath, UserProfile } from './types/navigation';
-import { CURRENT_USER } from './services/users';
+import { NavigationPath } from './types/navigation';
+import { useAuth } from './contexts/AuthContext';
+import { RoleGuard } from './components/auth/RoleGuard';
 
 // Core Chemistry & Platform Pages
 import { DashboardPage } from './pages/DashboardPage';
@@ -23,6 +24,7 @@ import { IsomersPage } from './pages/IsomersPage';
 import { StructureEditorCanvas } from './components/chemistry/structure-editor/StructureEditorCanvas';
 import { HelpDocsPage } from './pages/HelpDocsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { InstitutionDashboardPage } from './pages/InstitutionDashboardPage';
 import { StudentProgressPage } from './pages/StudentProgressPage';
 import { GlobalSearchPage } from './pages/GlobalSearchPage';
@@ -31,7 +33,7 @@ import { ChemicalElement } from './types/chemistry';
 
 export const App: React.FC = () => {
   const [currentPath, setCurrentPath] = useState<NavigationPath>('dashboard');
-  const [user] = useState<UserProfile>(CURRENT_USER);
+  const { profile } = useAuth();
   const [activeElementMeta, setActiveElementMeta] = useState<ChemicalElement | undefined>();
   const [activeMoleculeIdMeta, setActiveMoleculeIdMeta] = useState<string | undefined>();
 
@@ -56,7 +58,7 @@ export const App: React.FC = () => {
       case 'dashboard':
         return (
           <DashboardPage
-            user={user}
+            user={profile}
             onNavigate={handleNavigate}
             onOpenSearch={handleOpenSearch}
           />
@@ -125,10 +127,26 @@ export const App: React.FC = () => {
         return <StudentProgressPage />;
 
       case 'teacher-portal':
-        return <TeacherDashboardPage />;
+        return (
+          <RoleGuard
+            allowedRoles={['teacher', 'instructor', 'admin']}
+            portalTitle="Teacher & Faculty Portal"
+            onNavigate={handleNavigate}
+          >
+            <TeacherDashboardPage />
+          </RoleGuard>
+        );
 
       case 'institution-portal':
-        return <InstitutionDashboardPage />;
+        return (
+          <RoleGuard
+            allowedRoles={['admin']}
+            portalTitle="Institution Administration Portal"
+            onNavigate={handleNavigate}
+          >
+            <InstitutionDashboardPage />
+          </RoleGuard>
+        );
 
       case 'global-search':
         return <GlobalSearchPage />;
@@ -143,10 +161,13 @@ export const App: React.FC = () => {
       case 'settings-and-preferences':
         return <SettingsPage />;
 
+      case 'profile':
+        return <ProfilePage onNavigate={handleNavigate} />;
+
       default:
         return (
           <DashboardPage
-            user={user}
+            user={profile}
             onNavigate={handleNavigate}
             onOpenSearch={handleOpenSearch}
           />

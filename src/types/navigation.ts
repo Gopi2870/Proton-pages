@@ -15,6 +15,7 @@ export type NavigationPath =
   | 'my-experiments'
   | 'help-and-documentation'
   | 'settings-and-preferences'
+  | 'profile'
   | 'teacher-portal'
   | 'institution-portal'
   | 'chemical-mixer'
