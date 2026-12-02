@@ -45,6 +45,7 @@ import { SpectralAtlasWorkstation } from '../components/chemistry/spectroscopy/S
 import { MineralogyLatticeWorkstation } from '../components/chemistry/inorganic/MineralogyLatticeWorkstation';
 import { PolyproticSpeciationWorkstation } from '../components/chemistry/equilibrium/PolyproticSpeciationWorkstation';
 import { PhotovoltaicsWorkstation } from '../components/chemistry/materials/PhotovoltaicsWorkstation';
+import { DftBenchmarkWorkstation } from '../components/chemistry/quantum/DftBenchmarkWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -92,6 +93,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'mineralogy-lattice'
     | 'polyprotic-speciation'
     | 'photovoltaics'
+    | 'dft-benchmark'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -215,6 +217,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #39: Polyprotic Alpha Speciation & Van Slyke Buffer Lab'
                   : activeRig === 'photovoltaics'
                   ? 'Rig #40: Semiconductor Photovoltaics & Shockley-Queisser Limit'
+                  : activeRig === 'dft-benchmark'
+                  ? 'Rig #41: DFT Functional & Basis Set Benchmark Engine'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -637,6 +641,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Solar Photovoltaics
             </button>
+            <button
+              onClick={() => setActiveRig('dft-benchmark')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'dft-benchmark'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              DFT Benchmark
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -653,7 +667,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'photovoltaics' ? (
+      {activeRig === 'dft-benchmark' ? (
+        <DftBenchmarkWorkstation />
+      ) : activeRig === 'photovoltaics' ? (
         <PhotovoltaicsWorkstation />
       ) : activeRig === 'polyprotic-speciation' ? (
         <PolyproticSpeciationWorkstation />
