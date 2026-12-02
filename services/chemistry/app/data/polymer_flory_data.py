@@ -1,0 +1,61 @@
+"""
+Curated Polymer-Solvent Flory-Huggins & Mark-Houwink Reference Data.
+"""
+
+POLYMER_SYSTEMS = [
+    {
+        "id": "ps-cyclohexane",
+        "polymer": "Polystyrene (PS)",
+        "solvent": "Cyclohexane",
+        "monomer_mass_g_mol": 104.15,
+        "chi_a": -0.34,
+        "chi_b_k": 258.0,
+        "theta_temp_k": 307.65,
+        "mark_houwink_k": 0.084,
+        "mark_houwink_a": 0.50,
+    },
+    {
+        "id": "ps-toluene",
+        "polymer": "Polystyrene (PS)",
+        "solvent": "Toluene",
+        "monomer_mass_g_mol": 104.15,
+        "chi_a": 0.34,
+        "chi_b_k": 28.0,
+        "theta_temp_k": 160.0,
+        "mark_houwink_k": 0.011,
+        "mark_houwink_a": 0.725,
+    },
+    {
+        "id": "pmma-acetone",
+        "polymer": "Poly(methyl methacrylate) (PMMA)",
+        "solvent": "Acetone",
+        "monomer_mass_g_mol": 100.12,
+        "chi_a": 0.36,
+        "chi_b_k": 32.0,
+        "theta_temp_k": 218.0,
+        "mark_houwink_k": 0.0075,
+        "mark_houwink_a": 0.70,
+    },
+    {
+        "id": "peo-water",
+        "polymer": "Poly(ethylene oxide) (PEO)",
+        "solvent": "Water",
+        "monomer_mass_g_mol": 44.05,
+        "chi_a": 0.41,
+        "chi_b_k": 12.0,
+        "theta_temp_k": 369.0,
+        "mark_houwink_k": 0.0125,
+        "mark_houwink_a": 0.78,
+    },
+    {
+        "id": "pdms-hexane",
+        "polymer": "Polydimethylsiloxane (PDMS)",
+        "solvent": "n-Hexane",
+        "monomer_mass_g_mol": 74.15,
+        "chi_a": 0.31,
+        "chi_b_k": 35.0,
+        "theta_temp_k": 180.0,
+        "mark_houwink_k": 0.019,
+        "mark_houwink_a": 0.68,
+    },
+]
