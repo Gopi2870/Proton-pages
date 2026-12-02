@@ -104,6 +104,7 @@ from services.chemistry.app.api.v1.endpoints.combustion_flame import router as c
 from services.chemistry.app.api.v1.endpoints.thermal_runaway import router as thermal_runaway_router
 from services.chemistry.app.api.v1.endpoints.agitator_mixing import router as agitator_mixing_router
 from services.chemistry.app.api.v1.endpoints.ion_exchange import router as ion_exchange_router
+from services.chemistry.app.api.v1.endpoints.spray_dryer import router as spray_dryer_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -168,6 +169,7 @@ api_v1_router.include_router(combustion_flame_router, prefix="/chemistry/combust
 api_v1_router.include_router(thermal_runaway_router, prefix="/chemistry/thermal-runaway", tags=["Thermal Runaway"])
 api_v1_router.include_router(agitator_mixing_router, prefix="/chemistry/agitator-mixing", tags=["Agitator Mixing"])
 api_v1_router.include_router(ion_exchange_router, prefix="/chemistry/ion-exchange", tags=["Ion Exchange"])
+api_v1_router.include_router(spray_dryer_router, prefix="/chemistry/spray-dryer", tags=["Spray Dryer"])
 api_v1_router.include_router(photochemistry_router, prefix="/chemistry")
 api_v1_router.include_router(microfluidics_router, prefix="/chemistry")
 api_v1_router.include_router(hydrodynamic_electrochemistry_router, prefix="/chemistry")
