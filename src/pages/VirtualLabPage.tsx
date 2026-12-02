@@ -78,6 +78,7 @@ import { CombustionFlameWorkstation } from '../components/chemistry/engineering/
 import { ThermalRunawayWorkstation } from '../components/chemistry/engineering/ThermalRunawayWorkstation';
 import { AgitatorMixingWorkstation } from '../components/chemistry/engineering/AgitatorMixingWorkstation';
 import { IonExchangeWorkstation } from '../components/chemistry/engineering/IonExchangeWorkstation';
+import { SprayDryerWorkstation } from '../components/chemistry/engineering/SprayDryerWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -158,6 +159,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'thermal-runaway'
     | 'agitator-mixing'
     | 'ion-exchange'
+    | 'spray-dryer'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -347,6 +349,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #72: Stirred-Tank Mixing & Rushton Turbine'
                   : activeRig === 'ion-exchange'
                   ? 'Rig #73: Ion-Exchange Column & Thomas Breakthrough'
+                  : activeRig === 'spray-dryer'
+                  ? 'Rig #74: Spray Dryer & Droplet Evaporation'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1099,6 +1103,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Ion Exchange
             </button>
+            <button
+              onClick={() => setActiveRig('spray-dryer')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'spray-dryer'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Spray Dryer
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1115,7 +1129,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'ion-exchange' ? (
+      {activeRig === 'spray-dryer' ? (
+        <SprayDryerWorkstation />
+      ) : activeRig === 'ion-exchange' ? (
         <IonExchangeWorkstation />
       ) : activeRig === 'agitator-mixing' ? (
         <AgitatorMixingWorkstation />
