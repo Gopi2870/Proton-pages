@@ -81,6 +81,7 @@ import { IonExchangeWorkstation } from '../components/chemistry/engineering/IonE
 import { SprayDryerWorkstation } from '../components/chemistry/engineering/SprayDryerWorkstation';
 import { JouleThomsonWorkstation } from '../components/chemistry/engineering/JouleThomsonWorkstation';
 import { UltrafiltrationWorkstation } from '../components/chemistry/engineering/UltrafiltrationWorkstation';
+import { BatchDistillationWorkstation } from '../components/chemistry/engineering/BatchDistillationWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -164,6 +165,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'spray-dryer'
     | 'joule-thomson'
     | 'ultrafiltration'
+    | 'batch-distillation'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -359,6 +361,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #75: Joule-Thomson Valve & Isenthalpic Expansion'
                   : activeRig === 'ultrafiltration'
                   ? 'Rig #76: Ultrafiltration & Gel-Layer Polarization'
+                  : activeRig === 'batch-distillation'
+                  ? 'Rig #77: Batch Distillation & Rayleigh Equation'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1141,6 +1145,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Ultrafiltration
             </button>
+            <button
+              onClick={() => setActiveRig('batch-distillation')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'batch-distillation'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Batch Distillation
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1157,7 +1171,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'ultrafiltration' ? (
+      {activeRig === 'batch-distillation' ? (
+        <BatchDistillationWorkstation />
+      ) : activeRig === 'ultrafiltration' ? (
         <UltrafiltrationWorkstation />
       ) : activeRig === 'joule-thomson' ? (
         <JouleThomsonWorkstation />
