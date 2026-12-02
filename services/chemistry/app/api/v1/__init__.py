@@ -70,6 +70,7 @@ from services.chemistry.app.api.v1.endpoints.latimer_frost import router as lati
 from services.chemistry.app.api.v1.endpoints.spectral_atlas import router as spectral_atlas_router
 from services.chemistry.app.api.v1.endpoints.mineralogy_lattice import router as mineralogy_lattice_router
 from services.chemistry.app.api.v1.endpoints.polyprotic_speciation import router as polyprotic_speciation_router
+from services.chemistry.app.api.v1.endpoints.photovoltaics import router as photovoltaics_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -141,6 +142,7 @@ api_v1_router.include_router(latimer_frost_router, prefix="/chemistry")
 api_v1_router.include_router(spectral_atlas_router, prefix="/chemistry")
 api_v1_router.include_router(mineralogy_lattice_router, prefix="/chemistry")
 api_v1_router.include_router(polyprotic_speciation_router, prefix="/chemistry")
+api_v1_router.include_router(photovoltaics_router, prefix="/chemistry")
 api_v1_router.include_router(search_router, prefix="/chemistry")
 
 # User persistence, auth, bookmarks, virtual lab notebook, and education platform

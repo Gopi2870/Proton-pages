@@ -44,6 +44,7 @@ import { LatimerFrostWorkstation } from '../components/chemistry/inorganic/Latim
 import { SpectralAtlasWorkstation } from '../components/chemistry/spectroscopy/SpectralAtlasWorkstation';
 import { MineralogyLatticeWorkstation } from '../components/chemistry/inorganic/MineralogyLatticeWorkstation';
 import { PolyproticSpeciationWorkstation } from '../components/chemistry/equilibrium/PolyproticSpeciationWorkstation';
+import { PhotovoltaicsWorkstation } from '../components/chemistry/materials/PhotovoltaicsWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -90,6 +91,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'spectral-atlas'
     | 'mineralogy-lattice'
     | 'polyprotic-speciation'
+    | 'photovoltaics'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -211,6 +213,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #38: Inorganic Mineralogy & Kapustinskii Crystal Lattices'
                   : activeRig === 'polyprotic-speciation'
                   ? 'Rig #39: Polyprotic Alpha Speciation & Van Slyke Buffer Lab'
+                  : activeRig === 'photovoltaics'
+                  ? 'Rig #40: Semiconductor Photovoltaics & Shockley-Queisser Limit'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -623,6 +627,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Polyprotic Speciation
             </button>
+            <button
+              onClick={() => setActiveRig('photovoltaics')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'photovoltaics'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Solar Photovoltaics
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -639,7 +653,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'polyprotic-speciation' ? (
+      {activeRig === 'photovoltaics' ? (
+        <PhotovoltaicsWorkstation />
+      ) : activeRig === 'polyprotic-speciation' ? (
         <PolyproticSpeciationWorkstation />
       ) : activeRig === 'mineralogy-lattice' ? (
         <MineralogyLatticeWorkstation />
