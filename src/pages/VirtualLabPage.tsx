@@ -42,6 +42,7 @@ import { EdtaChelometryWorkstation } from '../components/chemistry/chelometry/Ed
 import { GreenChemistryWorkstation } from '../components/chemistry/green/GreenChemistryWorkstation';
 import { LatimerFrostWorkstation } from '../components/chemistry/inorganic/LatimerFrostWorkstation';
 import { SpectralAtlasWorkstation } from '../components/chemistry/spectroscopy/SpectralAtlasWorkstation';
+import { MineralogyLatticeWorkstation } from '../components/chemistry/inorganic/MineralogyLatticeWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -86,6 +87,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'green-chemistry'
     | 'latimer-frost'
     | 'spectral-atlas'
+    | 'mineralogy-lattice'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -203,6 +205,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #36: Inorganic Latimer Chains & Frost Oxidation-State Diagrams'
                   : activeRig === 'spectral-atlas'
                   ? 'Rig #37: Multi-Technique NMR/FTIR/UV-Vis/MS Correlation Atlas'
+                  : activeRig === 'mineralogy-lattice'
+                  ? 'Rig #38: Inorganic Mineralogy & Kapustinskii Crystal Lattices'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -595,6 +599,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Spectral Correlation Atlas
             </button>
+            <button
+              onClick={() => setActiveRig('mineralogy-lattice')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'mineralogy-lattice'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Mineralogy &amp; Lattices
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -611,7 +625,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'spectral-atlas' ? (
+      {activeRig === 'mineralogy-lattice' ? (
+        <MineralogyLatticeWorkstation />
+      ) : activeRig === 'spectral-atlas' ? (
         <SpectralAtlasWorkstation />
       ) : activeRig === 'latimer-frost' ? (
         <LatimerFrostWorkstation />
