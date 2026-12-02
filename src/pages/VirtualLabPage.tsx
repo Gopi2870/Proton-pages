@@ -50,6 +50,7 @@ import { PolymerFloryWorkstation } from '../components/chemistry/materials/Polym
 import { ToxicologyCompendiumWorkstation } from '../components/chemistry/safety/ToxicologyCompendiumWorkstation';
 import { ProblemBankWorkstation } from '../components/chemistry/education/ProblemBankWorkstation';
 import { XrdDiffractionWorkstation } from '../components/chemistry/materials/XrdDiffractionWorkstation';
+import { EisImpedanceWorkstation } from '../components/chemistry/electrochemistry/EisImpedanceWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -102,6 +103,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'toxicology-compendium'
     | 'problem-bank'
     | 'xrd-diffraction'
+    | 'eis-impedance'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -235,6 +237,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #44: Multi-Domain Chemistry Problem & Solution Bank'
                   : activeRig === 'xrd-diffraction'
                   ? 'Rig #45: X-Ray Powder Diffraction & Bragg Indexing'
+                  : activeRig === 'eis-impedance'
+                  ? 'Rig #46: Electrochemical Impedance Spectroscopy (EIS)'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -707,6 +711,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               XRD Diffraction
             </button>
+            <button
+              onClick={() => setActiveRig('eis-impedance')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'eis-impedance'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              EIS Impedance
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -723,7 +737,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'xrd-diffraction' ? (
+      {activeRig === 'eis-impedance' ? (
+        <EisImpedanceWorkstation />
+      ) : activeRig === 'xrd-diffraction' ? (
         <XrdDiffractionWorkstation />
       ) : activeRig === 'problem-bank' ? (
         <ProblemBankWorkstation />
