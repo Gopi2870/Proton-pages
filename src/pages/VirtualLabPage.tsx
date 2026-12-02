@@ -46,6 +46,7 @@ import { MineralogyLatticeWorkstation } from '../components/chemistry/inorganic/
 import { PolyproticSpeciationWorkstation } from '../components/chemistry/equilibrium/PolyproticSpeciationWorkstation';
 import { PhotovoltaicsWorkstation } from '../components/chemistry/materials/PhotovoltaicsWorkstation';
 import { DftBenchmarkWorkstation } from '../components/chemistry/quantum/DftBenchmarkWorkstation';
+import { PolymerFloryWorkstation } from '../components/chemistry/materials/PolymerFloryWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -94,6 +95,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'polyprotic-speciation'
     | 'photovoltaics'
     | 'dft-benchmark'
+    | 'polymer-flory'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -219,6 +221,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #40: Semiconductor Photovoltaics & Shockley-Queisser Limit'
                   : activeRig === 'dft-benchmark'
                   ? 'Rig #41: DFT Functional & Basis Set Benchmark Engine'
+                  : activeRig === 'polymer-flory'
+                  ? 'Rig #42: Polymer MWD & Flory-Huggins Thermodynamics'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -651,6 +655,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               DFT Benchmark
             </button>
+            <button
+              onClick={() => setActiveRig('polymer-flory')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'polymer-flory'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Polymer Flory-Huggins
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -667,7 +681,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'dft-benchmark' ? (
+      {activeRig === 'polymer-flory' ? (
+        <PolymerFloryWorkstation />
+      ) : activeRig === 'dft-benchmark' ? (
         <DftBenchmarkWorkstation />
       ) : activeRig === 'photovoltaics' ? (
         <PhotovoltaicsWorkstation />
