@@ -77,6 +77,7 @@ from services.chemistry.app.api.v1.endpoints.toxicology_compendium import router
 from services.chemistry.app.api.v1.endpoints.problem_bank import router as problem_bank_router
 from services.chemistry.app.api.v1.endpoints.xrd_diffraction import router as xrd_diffraction_router
 from services.chemistry.app.api.v1.endpoints.eis_impedance import router as eis_impedance_router
+from services.chemistry.app.api.v1.endpoints.heat_exchanger import router as heat_exchanger_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -155,6 +156,7 @@ api_v1_router.include_router(toxicology_compendium_router, prefix="/chemistry/to
 api_v1_router.include_router(problem_bank_router, prefix="/chemistry/problem-bank", tags=["Problem Bank"])
 api_v1_router.include_router(xrd_diffraction_router, prefix="/chemistry/xrd", tags=["X-Ray Diffraction"])
 api_v1_router.include_router(eis_impedance_router, prefix="/chemistry/eis", tags=["Electrochemical Impedance"])
+api_v1_router.include_router(heat_exchanger_router, prefix="/chemistry/heat-exchanger", tags=["Heat Exchanger"])
 api_v1_router.include_router(search_router, prefix="/chemistry")
 
 # User persistence, auth, bookmarks, virtual lab notebook, and education platform
