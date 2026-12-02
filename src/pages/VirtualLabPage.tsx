@@ -53,6 +53,7 @@ import { XrdDiffractionWorkstation } from '../components/chemistry/materials/Xrd
 import { EisImpedanceWorkstation } from '../components/chemistry/electrochemistry/EisImpedanceWorkstation';
 import { HeatExchangerWorkstation } from '../components/chemistry/engineering/HeatExchangerWorkstation';
 import { AdsorptionIsothermWorkstation } from '../components/chemistry/surface/AdsorptionIsothermWorkstation';
+import { PackedBedReactorWorkstation } from '../components/chemistry/engineering/PackedBedReactorWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -108,6 +109,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'eis-impedance'
     | 'heat-exchanger'
     | 'adsorption-isotherm'
+    | 'packed-bed-reactor'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -247,6 +249,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #47: Heat Exchanger LMTD & ε-NTU Design Lab'
                   : activeRig === 'adsorption-isotherm'
                   ? 'Rig #48: Adsorption Isotherms & BET Surface Area'
+                  : activeRig === 'packed-bed-reactor'
+                  ? 'Rig #49: Packed-Bed Catalytic Reactor (PBR) & Thiele Modulus'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -749,6 +753,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Adsorption &amp; BET
             </button>
+            <button
+              onClick={() => setActiveRig('packed-bed-reactor')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'packed-bed-reactor'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Packed-Bed Reactor
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -765,7 +779,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'adsorption-isotherm' ? (
+      {activeRig === 'packed-bed-reactor' ? (
+        <PackedBedReactorWorkstation />
+      ) : activeRig === 'adsorption-isotherm' ? (
         <AdsorptionIsothermWorkstation />
       ) : activeRig === 'heat-exchanger' ? (
         <HeatExchangerWorkstation />
