@@ -107,6 +107,7 @@ from services.chemistry.app.api.v1.endpoints.ion_exchange import router as ion_e
 from services.chemistry.app.api.v1.endpoints.spray_dryer import router as spray_dryer_router
 from services.chemistry.app.api.v1.endpoints.joule_thomson import router as joule_thomson_router
 from services.chemistry.app.api.v1.endpoints.ultrafiltration import router as ultrafiltration_router
+from services.chemistry.app.api.v1.endpoints.batch_distillation import router as batch_distillation_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -174,6 +175,7 @@ api_v1_router.include_router(ion_exchange_router, prefix="/chemistry/ion-exchang
 api_v1_router.include_router(spray_dryer_router, prefix="/chemistry/spray-dryer", tags=["Spray Dryer"])
 api_v1_router.include_router(joule_thomson_router, prefix="/chemistry/joule-thomson", tags=["Joule-Thomson"])
 api_v1_router.include_router(ultrafiltration_router, prefix="/chemistry/ultrafiltration", tags=["Ultrafiltration"])
+api_v1_router.include_router(batch_distillation_router, prefix="/chemistry/batch-distillation", tags=["Batch Distillation"])
 api_v1_router.include_router(photochemistry_router, prefix="/chemistry")
 api_v1_router.include_router(microfluidics_router, prefix="/chemistry")
 api_v1_router.include_router(hydrodynamic_electrochemistry_router, prefix="/chemistry")
