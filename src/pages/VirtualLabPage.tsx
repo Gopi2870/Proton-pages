@@ -66,6 +66,7 @@ import { GasAbsorptionWorkstation } from '../components/chemistry/engineering/Ga
 import { BioreactorMonodWorkstation } from '../components/chemistry/engineering/BioreactorMonodWorkstation';
 import { FlashDrumWorkstation } from '../components/chemistry/engineering/FlashDrumWorkstation';
 import { PipeFlowWorkstation } from '../components/chemistry/engineering/PipeFlowWorkstation';
+import { GasCompressorWorkstation } from '../components/chemistry/engineering/GasCompressorWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -134,6 +135,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'bioreactor-monod'
     | 'flash-drum'
     | 'pipe-flow'
+    | 'gas-compressor'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -299,6 +301,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #60: Flash Drum & Rachford-Rice Multicomponent VLE'
                   : activeRig === 'pipe-flow'
                   ? 'Rig #61: Pipe Flow & Darcy-Weisbach Friction / Pump Head'
+                  : activeRig === 'gas-compressor'
+                  ? 'Rig #62: Isentropic & Multistage Gas Compressor'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -931,6 +935,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Pipe Flow
             </button>
+            <button
+              onClick={() => setActiveRig('gas-compressor')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'gas-compressor'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Gas Compressor
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -947,7 +961,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'pipe-flow' ? (
+      {activeRig === 'gas-compressor' ? (
+        <GasCompressorWorkstation />
+      ) : activeRig === 'pipe-flow' ? (
         <PipeFlowWorkstation />
       ) : activeRig === 'flash-drum' ? (
         <FlashDrumWorkstation />
