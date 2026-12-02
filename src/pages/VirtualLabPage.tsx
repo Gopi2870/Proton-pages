@@ -79,6 +79,7 @@ import { ThermalRunawayWorkstation } from '../components/chemistry/engineering/T
 import { AgitatorMixingWorkstation } from '../components/chemistry/engineering/AgitatorMixingWorkstation';
 import { IonExchangeWorkstation } from '../components/chemistry/engineering/IonExchangeWorkstation';
 import { SprayDryerWorkstation } from '../components/chemistry/engineering/SprayDryerWorkstation';
+import { JouleThomsonWorkstation } from '../components/chemistry/engineering/JouleThomsonWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -160,6 +161,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'agitator-mixing'
     | 'ion-exchange'
     | 'spray-dryer'
+    | 'joule-thomson'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -351,6 +353,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #73: Ion-Exchange Column & Thomas Breakthrough'
                   : activeRig === 'spray-dryer'
                   ? 'Rig #74: Spray Dryer & Droplet Evaporation'
+                  : activeRig === 'joule-thomson'
+                  ? 'Rig #75: Joule-Thomson Valve & Isenthalpic Expansion'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1113,6 +1117,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Spray Dryer
             </button>
+            <button
+              onClick={() => setActiveRig('joule-thomson')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'joule-thomson'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Joule-Thomson
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1129,7 +1143,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'spray-dryer' ? (
+      {activeRig === 'joule-thomson' ? (
+        <JouleThomsonWorkstation />
+      ) : activeRig === 'spray-dryer' ? (
         <SprayDryerWorkstation />
       ) : activeRig === 'ion-exchange' ? (
         <IonExchangeWorkstation />
