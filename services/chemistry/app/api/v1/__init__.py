@@ -109,6 +109,7 @@ from services.chemistry.app.api.v1.endpoints.joule_thomson import router as joul
 from services.chemistry.app.api.v1.endpoints.ultrafiltration import router as ultrafiltration_router
 from services.chemistry.app.api.v1.endpoints.batch_distillation import router as batch_distillation_router
 from services.chemistry.app.api.v1.endpoints.leaching import router as leaching_router
+from services.chemistry.app.api.v1.endpoints.rotary_filter import router as rotary_filter_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -178,6 +179,7 @@ api_v1_router.include_router(joule_thomson_router, prefix="/chemistry/joule-thom
 api_v1_router.include_router(ultrafiltration_router, prefix="/chemistry/ultrafiltration", tags=["Ultrafiltration"])
 api_v1_router.include_router(batch_distillation_router, prefix="/chemistry/batch-distillation", tags=["Batch Distillation"])
 api_v1_router.include_router(leaching_router, prefix="/chemistry/leaching", tags=["Leaching"])
+api_v1_router.include_router(rotary_filter_router, prefix="/chemistry/rotary-filter", tags=["Rotary Filter"])
 api_v1_router.include_router(photochemistry_router, prefix="/chemistry")
 api_v1_router.include_router(microfluidics_router, prefix="/chemistry")
 api_v1_router.include_router(hydrodynamic_electrochemistry_router, prefix="/chemistry")
