@@ -48,6 +48,7 @@ import { PhotovoltaicsWorkstation } from '../components/chemistry/materials/Phot
 import { DftBenchmarkWorkstation } from '../components/chemistry/quantum/DftBenchmarkWorkstation';
 import { PolymerFloryWorkstation } from '../components/chemistry/materials/PolymerFloryWorkstation';
 import { ToxicologyCompendiumWorkstation } from '../components/chemistry/safety/ToxicologyCompendiumWorkstation';
+import { ProblemBankWorkstation } from '../components/chemistry/education/ProblemBankWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -98,6 +99,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'dft-benchmark'
     | 'polymer-flory'
     | 'toxicology-compendium'
+    | 'problem-bank'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -227,6 +229,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #42: Polymer MWD & Flory-Huggins Thermodynamics'
                   : activeRig === 'toxicology-compendium'
                   ? 'Rig #43: Chemical Process Safety & Toxicology Compendium'
+                  : activeRig === 'problem-bank'
+                  ? 'Rig #44: Multi-Domain Chemistry Problem & Solution Bank'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -679,6 +683,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Toxicology &amp; Safety
             </button>
+            <button
+              onClick={() => setActiveRig('problem-bank')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'problem-bank'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Problem Bank
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -695,7 +709,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'toxicology-compendium' ? (
+      {activeRig === 'problem-bank' ? (
+        <ProblemBankWorkstation />
+      ) : activeRig === 'toxicology-compendium' ? (
         <ToxicologyCompendiumWorkstation />
       ) : activeRig === 'polymer-flory' ? (
         <PolymerFloryWorkstation />
