@@ -68,6 +68,7 @@ import { FlashDrumWorkstation } from '../components/chemistry/engineering/FlashD
 import { PipeFlowWorkstation } from '../components/chemistry/engineering/PipeFlowWorkstation';
 import { GasCompressorWorkstation } from '../components/chemistry/engineering/GasCompressorWorkstation';
 import { SedimentationWorkstation } from '../components/chemistry/engineering/SedimentationWorkstation';
+import { CentrifugeSeparationWorkstation } from '../components/chemistry/engineering/CentrifugeSeparationWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -138,6 +139,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'pipe-flow'
     | 'gas-compressor'
     | 'sedimentation'
+    | 'centrifuge-separation'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -307,6 +309,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #62: Isentropic & Multistage Gas Compressor'
                   : activeRig === 'sedimentation'
                   ? 'Rig #63: Gravity Sedimentation & Thickener Design'
+                  : activeRig === 'centrifuge-separation'
+                  ? 'Rig #64: Centrifugal Separation & Sigma Factor Scale-Up'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -959,6 +963,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Sedimentation
             </button>
+            <button
+              onClick={() => setActiveRig('centrifuge-separation')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'centrifuge-separation'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Centrifuge Sigma
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -975,7 +989,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'sedimentation' ? (
+      {activeRig === 'centrifuge-separation' ? (
+        <CentrifugeSeparationWorkstation />
+      ) : activeRig === 'sedimentation' ? (
         <SedimentationWorkstation />
       ) : activeRig === 'gas-compressor' ? (
         <GasCompressorWorkstation />
