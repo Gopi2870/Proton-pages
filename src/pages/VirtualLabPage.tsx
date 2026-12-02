@@ -76,6 +76,7 @@ import { RankineCycleWorkstation } from '../components/chemistry/engineering/Ran
 import { FlowMeterWorkstation } from '../components/chemistry/engineering/FlowMeterWorkstation';
 import { CombustionFlameWorkstation } from '../components/chemistry/engineering/CombustionFlameWorkstation';
 import { ThermalRunawayWorkstation } from '../components/chemistry/engineering/ThermalRunawayWorkstation';
+import { AgitatorMixingWorkstation } from '../components/chemistry/engineering/AgitatorMixingWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -154,6 +155,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'flow-meter'
     | 'combustion-flame'
     | 'thermal-runaway'
+    | 'agitator-mixing'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -339,6 +341,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #70: Adiabatic Flame Temperature & Combustion'
                   : activeRig === 'thermal-runaway'
                   ? 'Rig #71: Thermal Runaway & Semenov Criterion'
+                  : activeRig === 'agitator-mixing'
+                  ? 'Rig #72: Stirred-Tank Mixing & Rushton Turbine'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1071,6 +1075,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Thermal Runaway
             </button>
+            <button
+              onClick={() => setActiveRig('agitator-mixing')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'agitator-mixing'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Agitator Mixing
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1087,7 +1101,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'thermal-runaway' ? (
+      {activeRig === 'agitator-mixing' ? (
+        <AgitatorMixingWorkstation />
+      ) : activeRig === 'thermal-runaway' ? (
         <ThermalRunawayWorkstation />
       ) : activeRig === 'combustion-flame' ? (
         <CombustionFlameWorkstation />
