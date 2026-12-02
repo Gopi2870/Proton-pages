@@ -63,6 +63,7 @@ import { RotaryFiltrationWorkstation } from '../components/chemistry/engineering
 import { CycloneSeparatorWorkstation } from '../components/chemistry/engineering/CycloneSeparatorWorkstation';
 import { CoolingTowerWorkstation } from '../components/chemistry/engineering/CoolingTowerWorkstation';
 import { GasAbsorptionWorkstation } from '../components/chemistry/engineering/GasAbsorptionWorkstation';
+import { BioreactorMonodWorkstation } from '../components/chemistry/engineering/BioreactorMonodWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -128,6 +129,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'cyclone-separator'
     | 'cooling-tower'
     | 'gas-absorption'
+    | 'bioreactor-monod'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -287,6 +289,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #57: Cooling Tower Psychrometrics & Merkel NTU'
                   : activeRig === 'gas-absorption'
                   ? 'Rig #58: Gas Absorption & Stripping Packed Column'
+                  : activeRig === 'bioreactor-monod'
+                  ? 'Rig #59: Chemostat Bioreactor & Monod Kinetics'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -889,6 +893,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Gas Absorption
             </button>
+            <button
+              onClick={() => setActiveRig('bioreactor-monod')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'bioreactor-monod'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Bioreactor Monod
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -905,7 +919,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'gas-absorption' ? (
+      {activeRig === 'bioreactor-monod' ? (
+        <BioreactorMonodWorkstation />
+      ) : activeRig === 'gas-absorption' ? (
         <GasAbsorptionWorkstation />
       ) : activeRig === 'cooling-tower' ? (
         <CoolingTowerWorkstation />
