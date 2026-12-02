@@ -95,6 +95,7 @@ from services.chemistry.app.api.v1.endpoints.pipe_flow import router as pipe_flo
 from services.chemistry.app.api.v1.endpoints.gas_compressor import router as gas_compressor_router
 from services.chemistry.app.api.v1.endpoints.sedimentation import router as sedimentation_router
 from services.chemistry.app.api.v1.endpoints.centrifuge_separation import router as centrifuge_separation_router
+from services.chemistry.app.api.v1.endpoints.refrigeration_cycle import router as refrigeration_cycle_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -150,6 +151,7 @@ api_v1_router.include_router(pipe_flow_router, prefix="/chemistry/pipe-flow", ta
 api_v1_router.include_router(gas_compressor_router, prefix="/chemistry/gas-compressor", tags=["Gas Compressor"])
 api_v1_router.include_router(sedimentation_router, prefix="/chemistry/sedimentation", tags=["Sedimentation"])
 api_v1_router.include_router(centrifuge_separation_router, prefix="/chemistry/centrifuge-separation", tags=["Centrifuge Separation"])
+api_v1_router.include_router(refrigeration_cycle_router, prefix="/chemistry/refrigeration-cycle", tags=["Refrigeration Cycle"])
 api_v1_router.include_router(photochemistry_router, prefix="/chemistry")
 api_v1_router.include_router(microfluidics_router, prefix="/chemistry")
 api_v1_router.include_router(hydrodynamic_electrochemistry_router, prefix="/chemistry")
