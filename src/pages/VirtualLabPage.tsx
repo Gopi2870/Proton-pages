@@ -52,6 +52,7 @@ import { ProblemBankWorkstation } from '../components/chemistry/education/Proble
 import { XrdDiffractionWorkstation } from '../components/chemistry/materials/XrdDiffractionWorkstation';
 import { EisImpedanceWorkstation } from '../components/chemistry/electrochemistry/EisImpedanceWorkstation';
 import { HeatExchangerWorkstation } from '../components/chemistry/engineering/HeatExchangerWorkstation';
+import { AdsorptionIsothermWorkstation } from '../components/chemistry/surface/AdsorptionIsothermWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -106,6 +107,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'xrd-diffraction'
     | 'eis-impedance'
     | 'heat-exchanger'
+    | 'adsorption-isotherm'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -243,6 +245,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #46: Electrochemical Impedance Spectroscopy (EIS)'
                   : activeRig === 'heat-exchanger'
                   ? 'Rig #47: Heat Exchanger LMTD & ε-NTU Design Lab'
+                  : activeRig === 'adsorption-isotherm'
+                  ? 'Rig #48: Adsorption Isotherms & BET Surface Area'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -735,6 +739,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Heat Exchanger
             </button>
+            <button
+              onClick={() => setActiveRig('adsorption-isotherm')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'adsorption-isotherm'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Adsorption &amp; BET
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -751,7 +765,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'heat-exchanger' ? (
+      {activeRig === 'adsorption-isotherm' ? (
+        <AdsorptionIsothermWorkstation />
+      ) : activeRig === 'heat-exchanger' ? (
         <HeatExchangerWorkstation />
       ) : activeRig === 'eis-impedance' ? (
         <EisImpedanceWorkstation />
