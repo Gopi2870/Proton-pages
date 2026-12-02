@@ -72,6 +72,7 @@ import { CentrifugeSeparationWorkstation } from '../components/chemistry/enginee
 import { RefrigerationCycleWorkstation } from '../components/chemistry/engineering/RefrigerationCycleWorkstation';
 import { TrayDryerWorkstation } from '../components/chemistry/engineering/TrayDryerWorkstation';
 import { EvaporatorDesignWorkstation } from '../components/chemistry/engineering/EvaporatorDesignWorkstation';
+import { RankineCycleWorkstation } from '../components/chemistry/engineering/RankineCycleWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -146,6 +147,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'refrigeration-cycle'
     | 'tray-dryer'
     | 'evaporator-design'
+    | 'rankine-cycle'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -323,6 +325,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #66: Tray Dryer & Constant/Falling-Rate Kinetics'
                   : activeRig === 'evaporator-design'
                   ? 'Rig #67: Multiple-Effect Evaporator & BPE'
+                  : activeRig === 'rankine-cycle'
+                  ? 'Rig #68: Steam Rankine Cycle & Thermal Efficiency'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1015,6 +1019,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Evaporator
             </button>
+            <button
+              onClick={() => setActiveRig('rankine-cycle')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'rankine-cycle'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Rankine Cycle
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1031,7 +1045,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'evaporator-design' ? (
+      {activeRig === 'rankine-cycle' ? (
+        <RankineCycleWorkstation />
+      ) : activeRig === 'evaporator-design' ? (
         <EvaporatorDesignWorkstation />
       ) : activeRig === 'tray-dryer' ? (
         <TrayDryerWorkstation />
