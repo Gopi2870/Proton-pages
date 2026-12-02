@@ -64,6 +64,7 @@ import { CycloneSeparatorWorkstation } from '../components/chemistry/engineering
 import { CoolingTowerWorkstation } from '../components/chemistry/engineering/CoolingTowerWorkstation';
 import { GasAbsorptionWorkstation } from '../components/chemistry/engineering/GasAbsorptionWorkstation';
 import { BioreactorMonodWorkstation } from '../components/chemistry/engineering/BioreactorMonodWorkstation';
+import { FlashDrumWorkstation } from '../components/chemistry/engineering/FlashDrumWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -130,6 +131,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'cooling-tower'
     | 'gas-absorption'
     | 'bioreactor-monod'
+    | 'flash-drum'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -291,6 +293,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #58: Gas Absorption & Stripping Packed Column'
                   : activeRig === 'bioreactor-monod'
                   ? 'Rig #59: Chemostat Bioreactor & Monod Kinetics'
+                  : activeRig === 'flash-drum'
+                  ? 'Rig #60: Flash Drum & Rachford-Rice Multicomponent VLE'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -903,6 +907,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Bioreactor Monod
             </button>
+            <button
+              onClick={() => setActiveRig('flash-drum')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'flash-drum'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Flash Drum VLE
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -919,7 +933,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'bioreactor-monod' ? (
+      {activeRig === 'flash-drum' ? (
+        <FlashDrumWorkstation />
+      ) : activeRig === 'bioreactor-monod' ? (
         <BioreactorMonodWorkstation />
       ) : activeRig === 'gas-absorption' ? (
         <GasAbsorptionWorkstation />
