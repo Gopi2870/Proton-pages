@@ -59,6 +59,7 @@ import { MembraneSeparationWorkstation } from '../components/chemistry/engineeri
 import { ProcessControlWorkstation } from '../components/chemistry/engineering/ProcessControlWorkstation';
 import { FluidizedBedWorkstation } from '../components/chemistry/engineering/FluidizedBedWorkstation';
 import { LiquidExtractionWorkstation } from '../components/chemistry/engineering/LiquidExtractionWorkstation';
+import { RotaryFiltrationWorkstation } from '../components/chemistry/engineering/RotaryFiltrationWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -120,6 +121,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'process-control'
     | 'fluidized-bed'
     | 'liquid-extraction'
+    | 'rotary-filtration'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -271,6 +273,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #53: Fluidized Bed Hydrodynamics & U_mf'
                   : activeRig === 'liquid-extraction'
                   ? 'Rig #54: Liquid-Liquid Extraction & Kremser Cascade'
+                  : activeRig === 'rotary-filtration'
+                  ? 'Rig #55: Rotary Drum Filtration & Cake Compressibility'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -833,6 +837,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Liquid Extraction
             </button>
+            <button
+              onClick={() => setActiveRig('rotary-filtration')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'rotary-filtration'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Rotary Filtration
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -849,7 +863,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'liquid-extraction' ? (
+      {activeRig === 'rotary-filtration' ? (
+        <RotaryFiltrationWorkstation />
+      ) : activeRig === 'liquid-extraction' ? (
         <LiquidExtractionWorkstation />
       ) : activeRig === 'fluidized-bed' ? (
         <FluidizedBedWorkstation />
