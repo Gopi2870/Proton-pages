@@ -66,6 +66,7 @@ from services.chemistry.app.api.v1.endpoints.enzyme_kinetics import router as en
 from services.chemistry.app.api.v1.endpoints.morse_rovibrational import router as morse_rovibrational_router
 from services.chemistry.app.api.v1.endpoints.edta_chelometry import router as edta_chelometry_router
 from services.chemistry.app.api.v1.endpoints.green_chemistry import router as green_chemistry_router
+from services.chemistry.app.api.v1.endpoints.latimer_frost import router as latimer_frost_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -133,6 +134,7 @@ api_v1_router.include_router(enzyme_kinetics_router, prefix="/chemistry")
 api_v1_router.include_router(morse_rovibrational_router, prefix="/chemistry")
 api_v1_router.include_router(edta_chelometry_router, prefix="/chemistry")
 api_v1_router.include_router(green_chemistry_router, prefix="/chemistry")
+api_v1_router.include_router(latimer_frost_router, prefix="/chemistry")
 api_v1_router.include_router(search_router, prefix="/chemistry")
 
 # User persistence, auth, bookmarks, virtual lab notebook, and education platform

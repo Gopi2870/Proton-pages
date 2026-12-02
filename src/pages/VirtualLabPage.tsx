@@ -40,6 +40,7 @@ import { EnzymeKineticsWorkstation } from '../components/chemistry/enzymes/Enzym
 import { MorseRovibrationalWorkstation } from '../components/chemistry/spectroscopy/MorseRovibrationalWorkstation';
 import { EdtaChelometryWorkstation } from '../components/chemistry/chelometry/EdtaChelometryWorkstation';
 import { GreenChemistryWorkstation } from '../components/chemistry/green/GreenChemistryWorkstation';
+import { LatimerFrostWorkstation } from '../components/chemistry/inorganic/LatimerFrostWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -82,6 +83,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'morse-rovibrational'
     | 'edta-chelometry'
     | 'green-chemistry'
+    | 'latimer-frost'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -195,6 +197,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #34: Complexometric EDTA Chelometry & Conditional Kf\''
                   : activeRig === 'green-chemistry'
                   ? 'Rig #35: Green Chemistry E-Factor, PMI & CHEM21 Solvent Guide'
+                  : activeRig === 'latimer-frost'
+                  ? 'Rig #36: Inorganic Latimer Chains & Frost Oxidation-State Diagrams'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -567,6 +571,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Green Chemistry PMI
             </button>
+            <button
+              onClick={() => setActiveRig('latimer-frost')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'latimer-frost'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Latimer &amp; Frost Redox
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -583,7 +597,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'green-chemistry' ? (
+      {activeRig === 'latimer-frost' ? (
+        <LatimerFrostWorkstation />
+      ) : activeRig === 'green-chemistry' ? (
         <GreenChemistryWorkstation />
       ) : activeRig === 'edta-chelometry' ? (
         <EdtaChelometryWorkstation />
