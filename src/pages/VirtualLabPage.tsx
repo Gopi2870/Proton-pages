@@ -43,6 +43,7 @@ import { GreenChemistryWorkstation } from '../components/chemistry/green/GreenCh
 import { LatimerFrostWorkstation } from '../components/chemistry/inorganic/LatimerFrostWorkstation';
 import { SpectralAtlasWorkstation } from '../components/chemistry/spectroscopy/SpectralAtlasWorkstation';
 import { MineralogyLatticeWorkstation } from '../components/chemistry/inorganic/MineralogyLatticeWorkstation';
+import { PolyproticSpeciationWorkstation } from '../components/chemistry/equilibrium/PolyproticSpeciationWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -88,6 +89,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'latimer-frost'
     | 'spectral-atlas'
     | 'mineralogy-lattice'
+    | 'polyprotic-speciation'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -207,6 +209,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #37: Multi-Technique NMR/FTIR/UV-Vis/MS Correlation Atlas'
                   : activeRig === 'mineralogy-lattice'
                   ? 'Rig #38: Inorganic Mineralogy & Kapustinskii Crystal Lattices'
+                  : activeRig === 'polyprotic-speciation'
+                  ? 'Rig #39: Polyprotic Alpha Speciation & Van Slyke Buffer Lab'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -609,6 +613,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Mineralogy &amp; Lattices
             </button>
+            <button
+              onClick={() => setActiveRig('polyprotic-speciation')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'polyprotic-speciation'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Polyprotic Speciation
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -625,7 +639,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'mineralogy-lattice' ? (
+      {activeRig === 'polyprotic-speciation' ? (
+        <PolyproticSpeciationWorkstation />
+      ) : activeRig === 'mineralogy-lattice' ? (
         <MineralogyLatticeWorkstation />
       ) : activeRig === 'spectral-atlas' ? (
         <SpectralAtlasWorkstation />
