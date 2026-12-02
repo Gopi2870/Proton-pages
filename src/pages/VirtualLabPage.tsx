@@ -49,6 +49,7 @@ import { DftBenchmarkWorkstation } from '../components/chemistry/quantum/DftBenc
 import { PolymerFloryWorkstation } from '../components/chemistry/materials/PolymerFloryWorkstation';
 import { ToxicologyCompendiumWorkstation } from '../components/chemistry/safety/ToxicologyCompendiumWorkstation';
 import { ProblemBankWorkstation } from '../components/chemistry/education/ProblemBankWorkstation';
+import { XrdDiffractionWorkstation } from '../components/chemistry/materials/XrdDiffractionWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -100,6 +101,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'polymer-flory'
     | 'toxicology-compendium'
     | 'problem-bank'
+    | 'xrd-diffraction'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -231,6 +233,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #43: Chemical Process Safety & Toxicology Compendium'
                   : activeRig === 'problem-bank'
                   ? 'Rig #44: Multi-Domain Chemistry Problem & Solution Bank'
+                  : activeRig === 'xrd-diffraction'
+                  ? 'Rig #45: X-Ray Powder Diffraction & Bragg Indexing'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -693,6 +697,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Problem Bank
             </button>
+            <button
+              onClick={() => setActiveRig('xrd-diffraction')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'xrd-diffraction'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              XRD Diffraction
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -709,7 +723,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'problem-bank' ? (
+      {activeRig === 'xrd-diffraction' ? (
+        <XrdDiffractionWorkstation />
+      ) : activeRig === 'problem-bank' ? (
         <ProblemBankWorkstation />
       ) : activeRig === 'toxicology-compendium' ? (
         <ToxicologyCompendiumWorkstation />
