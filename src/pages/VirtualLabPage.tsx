@@ -73,6 +73,7 @@ import { RefrigerationCycleWorkstation } from '../components/chemistry/engineeri
 import { TrayDryerWorkstation } from '../components/chemistry/engineering/TrayDryerWorkstation';
 import { EvaporatorDesignWorkstation } from '../components/chemistry/engineering/EvaporatorDesignWorkstation';
 import { RankineCycleWorkstation } from '../components/chemistry/engineering/RankineCycleWorkstation';
+import { FlowMeterWorkstation } from '../components/chemistry/engineering/FlowMeterWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -148,6 +149,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'tray-dryer'
     | 'evaporator-design'
     | 'rankine-cycle'
+    | 'flow-meter'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -327,6 +329,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #67: Multiple-Effect Evaporator & BPE'
                   : activeRig === 'rankine-cycle'
                   ? 'Rig #68: Steam Rankine Cycle & Thermal Efficiency'
+                  : activeRig === 'flow-meter'
+                  ? 'Rig #69: Orifice & Venturi Differential Pressure Flowmeter'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1029,6 +1033,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Rankine Cycle
             </button>
+            <button
+              onClick={() => setActiveRig('flow-meter')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'flow-meter'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Flowmeter
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1045,7 +1059,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'rankine-cycle' ? (
+      {activeRig === 'flow-meter' ? (
+        <FlowMeterWorkstation />
+      ) : activeRig === 'rankine-cycle' ? (
         <RankineCycleWorkstation />
       ) : activeRig === 'evaporator-design' ? (
         <EvaporatorDesignWorkstation />
