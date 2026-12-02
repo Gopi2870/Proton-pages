@@ -71,6 +71,7 @@ import { SedimentationWorkstation } from '../components/chemistry/engineering/Se
 import { CentrifugeSeparationWorkstation } from '../components/chemistry/engineering/CentrifugeSeparationWorkstation';
 import { RefrigerationCycleWorkstation } from '../components/chemistry/engineering/RefrigerationCycleWorkstation';
 import { TrayDryerWorkstation } from '../components/chemistry/engineering/TrayDryerWorkstation';
+import { EvaporatorDesignWorkstation } from '../components/chemistry/engineering/EvaporatorDesignWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -144,6 +145,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'centrifuge-separation'
     | 'refrigeration-cycle'
     | 'tray-dryer'
+    | 'evaporator-design'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -319,6 +321,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #65: Vapor-Compression Refrigeration & COP'
                   : activeRig === 'tray-dryer'
                   ? 'Rig #66: Tray Dryer & Constant/Falling-Rate Kinetics'
+                  : activeRig === 'evaporator-design'
+                  ? 'Rig #67: Multiple-Effect Evaporator & BPE'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1001,6 +1005,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Tray Dryer
             </button>
+            <button
+              onClick={() => setActiveRig('evaporator-design')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'evaporator-design'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Evaporator
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1017,7 +1031,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'tray-dryer' ? (
+      {activeRig === 'evaporator-design' ? (
+        <EvaporatorDesignWorkstation />
+      ) : activeRig === 'tray-dryer' ? (
         <TrayDryerWorkstation />
       ) : activeRig === 'refrigeration-cycle' ? (
         <RefrigerationCycleWorkstation />
