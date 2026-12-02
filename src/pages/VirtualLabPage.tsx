@@ -55,6 +55,7 @@ import { HeatExchangerWorkstation } from '../components/chemistry/engineering/He
 import { AdsorptionIsothermWorkstation } from '../components/chemistry/surface/AdsorptionIsothermWorkstation';
 import { PackedBedReactorWorkstation } from '../components/chemistry/engineering/PackedBedReactorWorkstation';
 import { BatchCrystallizationWorkstation } from '../components/chemistry/engineering/BatchCrystallizationWorkstation';
+import { MembraneSeparationWorkstation } from '../components/chemistry/engineering/MembraneSeparationWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -112,6 +113,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'adsorption-isotherm'
     | 'packed-bed-reactor'
     | 'batch-crystallization'
+    | 'membrane-separation'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -255,6 +257,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #49: Packed-Bed Catalytic Reactor (PBR) & Thiele Modulus'
                   : activeRig === 'batch-crystallization'
                   ? 'Rig #50: Batch Crystallization & Population Balance'
+                  : activeRig === 'membrane-separation'
+                  ? 'Rig #51: Membrane Separation & Gas Permeation / RO'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -777,6 +781,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Crystallization PBE
             </button>
+            <button
+              onClick={() => setActiveRig('membrane-separation')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'membrane-separation'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Membrane Separation
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -793,7 +807,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'batch-crystallization' ? (
+      {activeRig === 'membrane-separation' ? (
+        <MembraneSeparationWorkstation />
+      ) : activeRig === 'batch-crystallization' ? (
         <BatchCrystallizationWorkstation />
       ) : activeRig === 'packed-bed-reactor' ? (
         <PackedBedReactorWorkstation />
