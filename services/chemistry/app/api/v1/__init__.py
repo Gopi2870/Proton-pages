@@ -82,6 +82,7 @@ from services.chemistry.app.api.v1.endpoints.adsorption_isotherm import router a
 from services.chemistry.app.api.v1.endpoints.packed_bed_reactor import router as packed_bed_reactor_router
 from services.chemistry.app.api.v1.endpoints.batch_crystallization import router as batch_crystallization_router
 from services.chemistry.app.api.v1.endpoints.membrane_separation import router as membrane_separation_router
+from services.chemistry.app.api.v1.endpoints.process_control import router as process_control_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -124,6 +125,7 @@ api_v1_router.include_router(dynamic_covalent_router, prefix="/chemistry")
 api_v1_router.include_router(packed_bed_reactor_router, prefix="/chemistry/packed-bed-reactor", tags=["Packed-Bed Reactor"])
 api_v1_router.include_router(batch_crystallization_router, prefix="/chemistry/batch-crystallization", tags=["Batch Crystallization"])
 api_v1_router.include_router(membrane_separation_router, prefix="/chemistry/membrane-separation", tags=["Membrane Separation"])
+api_v1_router.include_router(process_control_router, prefix="/chemistry/process-control", tags=["Process Control"])
 api_v1_router.include_router(photochemistry_router, prefix="/chemistry")
 api_v1_router.include_router(microfluidics_router, prefix="/chemistry")
 api_v1_router.include_router(hydrodynamic_electrochemistry_router, prefix="/chemistry")
