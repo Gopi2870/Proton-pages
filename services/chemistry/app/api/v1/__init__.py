@@ -75,6 +75,7 @@ from services.chemistry.app.api.v1.endpoints.dft_benchmark import router as dft_
 from services.chemistry.app.api.v1.endpoints.polymer_flory import router as polymer_flory_router
 from services.chemistry.app.api.v1.endpoints.toxicology_compendium import router as toxicology_compendium_router
 from services.chemistry.app.api.v1.endpoints.problem_bank import router as problem_bank_router
+from services.chemistry.app.api.v1.endpoints.xrd_diffraction import router as xrd_diffraction_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -151,6 +152,7 @@ api_v1_router.include_router(dft_benchmark_router, prefix="/chemistry/dft-benchm
 api_v1_router.include_router(polymer_flory_router, prefix="/chemistry/polymer-flory", tags=["Polymer Flory-Huggins"])
 api_v1_router.include_router(toxicology_compendium_router, prefix="/chemistry/toxicology", tags=["Toxicology & Safety"])
 api_v1_router.include_router(problem_bank_router, prefix="/chemistry/problem-bank", tags=["Problem Bank"])
+api_v1_router.include_router(xrd_diffraction_router, prefix="/chemistry/xrd", tags=["X-Ray Diffraction"])
 api_v1_router.include_router(search_router, prefix="/chemistry")
 
 # User persistence, auth, bookmarks, virtual lab notebook, and education platform
