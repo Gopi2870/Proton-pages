@@ -57,6 +57,7 @@ import { PackedBedReactorWorkstation } from '../components/chemistry/engineering
 import { BatchCrystallizationWorkstation } from '../components/chemistry/engineering/BatchCrystallizationWorkstation';
 import { MembraneSeparationWorkstation } from '../components/chemistry/engineering/MembraneSeparationWorkstation';
 import { ProcessControlWorkstation } from '../components/chemistry/engineering/ProcessControlWorkstation';
+import { FluidizedBedWorkstation } from '../components/chemistry/engineering/FluidizedBedWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -116,6 +117,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'batch-crystallization'
     | 'membrane-separation'
     | 'process-control'
+    | 'fluidized-bed'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -263,6 +265,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #51: Membrane Separation & Gas Permeation / RO'
                   : activeRig === 'process-control'
                   ? 'Rig #52: Process Control & PID Loop Tuning'
+                  : activeRig === 'fluidized-bed'
+                  ? 'Rig #53: Fluidized Bed Hydrodynamics & U_mf'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -805,6 +809,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Process Control PID
             </button>
+            <button
+              onClick={() => setActiveRig('fluidized-bed')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'fluidized-bed'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Fluidized Bed
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -821,7 +835,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'process-control' ? (
+      {activeRig === 'fluidized-bed' ? (
+        <FluidizedBedWorkstation />
+      ) : activeRig === 'process-control' ? (
         <ProcessControlWorkstation />
       ) : activeRig === 'membrane-separation' ? (
         <MembraneSeparationWorkstation />
