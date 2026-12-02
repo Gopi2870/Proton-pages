@@ -1,0 +1,166 @@
+"""
+Curated IUPAC Inorganic Latimer Reduction Potential Chains (Acid pH = 0 & Basic pH = 14)
+for Computing Frost Oxidation-State Diagrams (N*E0 vs N) and Disproportionation Stability.
+"""
+from typing import Tuple
+
+LATIMER_SERIES_DATA: Tuple[dict, ...] = (
+    {
+        "id": "latimer-mn-acid",
+        "element_symbol": "Mn",
+        "element_name": "Manganese",
+        "ph_regime": "acid",
+        "ph_value": 0.0,
+        "species_chain": [
+            {"formula": "MnO4-", "oxidation_state": 7.0, "color_hex": "#9333ea", "notes": "Permanganate strong oxidant"},
+            {"formula": "MnO4^2-", "oxidation_state": 6.0, "color_hex": "#16a34a", "notes": "Manganate(VI), green, disproportionates rapidly in acid"},
+            {"formula": "MnO2(s)", "oxidation_state": 4.0, "color_hex": "#78350f", "notes": "Pyrolusite brown solid"},
+            {"formula": "Mn3+", "oxidation_state": 3.0, "color_hex": "#dc2626", "notes": "Unstable high-spin Mn3+ aquo ion"},
+            {"formula": "Mn2+", "oxidation_state": 2.0, "color_hex": "#f472b6", "notes": "Pale pink stable d5 thermodynamic sink"},
+            {"formula": "Mn(s)", "oxidation_state": 0.0, "color_hex": "#64748b", "notes": "Elemental manganese metal"},
+        ],
+        "couples": [
+            {"from_state": 7.0, "to_state": 6.0, "e0_volts": 0.56},
+            {"from_state": 6.0, "to_state": 4.0, "e0_volts": 2.26},
+            {"from_state": 4.0, "to_state": 3.0, "e0_volts": 0.95},
+            {"from_state": 3.0, "to_state": 2.0, "e0_volts": 1.51},
+            {"from_state": 2.0, "to_state": 0.0, "e0_volts": -1.18},
+        ],
+    },
+    {
+        "id": "latimer-mn-base",
+        "element_symbol": "Mn",
+        "element_name": "Manganese",
+        "ph_regime": "base",
+        "ph_value": 14.0,
+        "species_chain": [
+            {"formula": "MnO4-", "oxidation_state": 7.0, "color_hex": "#9333ea", "notes": "Permanganate ion"},
+            {"formula": "MnO4^2-", "oxidation_state": 6.0, "color_hex": "#16a34a", "notes": "Kinetically & thermodynamically stabilized in strong base"},
+            {"formula": "MnO4^3-", "oxidation_state": 5.0, "color_hex": "#2563eb", "notes": "Hypomanganate blue ion"},
+            {"formula": "MnO2(s)", "oxidation_state": 4.0, "color_hex": "#78350f", "notes": "Insoluble manganese dioxide"},
+            {"formula": "Mn(OH)3(s)", "oxidation_state": 3.0, "color_hex": "#b45309", "notes": "Hydrous Mn(III) oxide"},
+            {"formula": "Mn(OH)2(s)", "oxidation_state": 2.0, "color_hex": "#f9a8d4", "notes": "White/tan precipitate"},
+            {"formula": "Mn(s)", "oxidation_state": 0.0, "color_hex": "#64748b", "notes": "Elemental metal"},
+        ],
+        "couples": [
+            {"from_state": 7.0, "to_state": 6.0, "e0_volts": 0.56},
+            {"from_state": 6.0, "to_state": 5.0, "e0_volts": 0.27},
+            {"from_state": 5.0, "to_state": 4.0, "e0_volts": 0.96},
+            {"from_state": 4.0, "to_state": 3.0, "e0_volts": 0.15},
+            {"from_state": 3.0, "to_state": 2.0, "e0_volts": -0.25},
+            {"from_state": 2.0, "to_state": 0.0, "e0_volts": -1.56},
+        ],
+    },
+    {
+        "id": "latimer-cu-acid",
+        "element_symbol": "Cu",
+        "element_name": "Copper",
+        "ph_regime": "acid",
+        "ph_value": 0.0,
+        "species_chain": [
+            {"formula": "Cu2+", "oxidation_state": 2.0, "color_hex": "#0284c7", "notes": "Blue hexaaqua/tetraaqua Cu2+ ion"},
+            {"formula": "Cu+", "oxidation_state": 1.0, "color_hex": "#94a3b8", "notes": "Disproportionates completely in non-coordinating water"},
+            {"formula": "Cu(s)", "oxidation_state": 0.0, "color_hex": "#c2410c", "notes": "Metallic copper"},
+        ],
+        "couples": [
+            {"from_state": 2.0, "to_state": 1.0, "e0_volts": 0.159},
+            {"from_state": 1.0, "to_state": 0.0, "e0_volts": 0.520},
+        ],
+    },
+    {
+        "id": "latimer-fe-acid",
+        "element_symbol": "Fe",
+        "element_name": "Iron",
+        "ph_regime": "acid",
+        "ph_value": 0.0,
+        "species_chain": [
+            {"formula": "FeO4^2-", "oxidation_state": 6.0, "color_hex": "#9333ea", "notes": "Ferrate(VI) super-oxidant, stronger than MnO4-"},
+            {"formula": "Fe3+", "oxidation_state": 3.0, "color_hex": "#eab308", "notes": "Yellow Fe(III) ion"},
+            {"formula": "Fe2+", "oxidation_state": 2.0, "color_hex": "#22c55e", "notes": "Pale green thermodynamic minimum in O2-free acid"},
+            {"formula": "Fe(s)", "oxidation_state": 0.0, "color_hex": "#64748b", "notes": "Metallic iron"},
+        ],
+        "couples": [
+            {"from_state": 6.0, "to_state": 3.0, "e0_volts": 2.20},
+            {"from_state": 3.0, "to_state": 2.0, "e0_volts": 0.771},
+            {"from_state": 2.0, "to_state": 0.0, "e0_volts": -0.440},
+        ],
+    },
+    {
+        "id": "latimer-cr-acid",
+        "element_symbol": "Cr",
+        "element_name": "Chromium",
+        "ph_regime": "acid",
+        "ph_value": 0.0,
+        "species_chain": [
+            {"formula": "Cr2O7^2-", "oxidation_state": 6.0, "color_hex": "#f97316", "notes": "Dichromate orange oxidant"},
+            {"formula": "Cr3+", "oxidation_state": 3.0, "color_hex": "#16a34a", "notes": "Inert d3 Cr(III) Frost minimum"},
+            {"formula": "Cr2+", "oxidation_state": 2.0, "color_hex": "#38bdf8", "notes": "Sky-blue strong reducing agent"},
+            {"formula": "Cr(s)", "oxidation_state": 0.0, "color_hex": "#64748b", "notes": "Metallic chromium"},
+        ],
+        "couples": [
+            {"from_state": 6.0, "to_state": 3.0, "e0_volts": 1.36},
+            {"from_state": 3.0, "to_state": 2.0, "e0_volts": -0.424},
+            {"from_state": 2.0, "to_state": 0.0, "e0_volts": -0.90},
+        ],
+    },
+    {
+        "id": "latimer-o-acid",
+        "element_symbol": "O",
+        "element_name": "Oxygen",
+        "ph_regime": "acid",
+        "ph_value": 0.0,
+        "species_chain": [
+            {"formula": "O2(g)", "oxidation_state": 0.0, "color_hex": "#38bdf8", "notes": "Triplet molecular oxygen"},
+            {"formula": "H2O2(aq)", "oxidation_state": -1.0, "color_hex": "#a855f7", "notes": "Peroxide sits above tie-line -> disproportionates"},
+            {"formula": "H2O(l)", "oxidation_state": -2.0, "color_hex": "#0284c7", "notes": "Thermodynamic ground state"},
+        ],
+        "couples": [
+            {"from_state": 0.0, "to_state": -1.0, "e0_volts": 0.695},
+            {"from_state": -1.0, "to_state": -2.0, "e0_volts": 1.763},
+        ],
+    },
+    {
+        "id": "latimer-cl-base",
+        "element_symbol": "Cl",
+        "element_name": "Chlorine",
+        "ph_regime": "base",
+        "ph_value": 14.0,
+        "species_chain": [
+            {"formula": "ClO4-", "oxidation_state": 7.0, "color_hex": "#cbd5e1", "notes": "Perchlorate (kinetically sluggish oxidant)"},
+            {"formula": "ClO3-", "oxidation_state": 5.0, "color_hex": "#94a3b8", "notes": "Chlorate ion"},
+            {"formula": "ClO2-", "oxidation_state": 3.0, "color_hex": "#60a5fa", "notes": "Chlorite ion"},
+            {"formula": "ClO-", "oxidation_state": 1.0, "color_hex": "#facc15", "notes": "Hypochlorite bleach disproportionates slowly to ClO3- + Cl-"},
+            {"formula": "Cl2(g)", "oxidation_state": 0.0, "color_hex": "#84cc16", "notes": "Disproportionates rapidly in NaOH to ClO- + Cl-"},
+            {"formula": "Cl-", "oxidation_state": -1.0, "color_hex": "#16a34a", "notes": "Chloride stable sink"},
+        ],
+        "couples": [
+            {"from_state": 7.0, "to_state": 5.0, "e0_volts": 0.37},
+            {"from_state": 5.0, "to_state": 3.0, "e0_volts": 0.30},
+            {"from_state": 3.0, "to_state": 1.0, "e0_volts": 0.68},
+            {"from_state": 1.0, "to_state": 0.0, "e0_volts": 0.421},
+            {"from_state": 0.0, "to_state": -1.0, "e0_volts": 1.358},
+        ],
+    },
+    {
+        "id": "latimer-cl-acid",
+        "element_symbol": "Cl",
+        "element_name": "Chlorine",
+        "ph_regime": "acid",
+        "ph_value": 0.0,
+        "species_chain": [
+            {"formula": "ClO4-", "oxidation_state": 7.0, "color_hex": "#cbd5e1", "notes": "Perchloric acid conjugate"},
+            {"formula": "ClO3-", "oxidation_state": 5.0, "color_hex": "#94a3b8", "notes": "Chloric acid conjugate"},
+            {"formula": "HClO2", "oxidation_state": 3.0, "color_hex": "#60a5fa", "notes": "Chlorous acid (disproportionates)"},
+            {"formula": "HClO", "oxidation_state": 1.0, "color_hex": "#facc15", "notes": "Hypochlorous acid"},
+            {"formula": "Cl2(g)", "oxidation_state": 0.0, "color_hex": "#84cc16", "notes": "Cl2 stays stable against disproportionation in pH 0 acid"},
+            {"formula": "Cl-", "oxidation_state": -1.0, "color_hex": "#16a34a", "notes": "Chloride thermodynamic sink"},
+        ],
+        "couples": [
+            {"from_state": 7.0, "to_state": 5.0, "e0_volts": 1.20},
+            {"from_state": 5.0, "to_state": 3.0, "e0_volts": 1.18},
+            {"from_state": 3.0, "to_state": 1.0, "e0_volts": 1.67},
+            {"from_state": 1.0, "to_state": 0.0, "e0_volts": 1.63},
+            {"from_state": 0.0, "to_state": -1.0, "e0_volts": 1.358},
+        ],
+    },
+)
