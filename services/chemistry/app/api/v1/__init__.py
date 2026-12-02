@@ -93,6 +93,7 @@ from services.chemistry.app.api.v1.endpoints.bioreactor_monod import router as b
 from services.chemistry.app.api.v1.endpoints.flash_drum import router as flash_drum_router
 from services.chemistry.app.api.v1.endpoints.pipe_flow import router as pipe_flow_router
 from services.chemistry.app.api.v1.endpoints.gas_compressor import router as gas_compressor_router
+from services.chemistry.app.api.v1.endpoints.sedimentation import router as sedimentation_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -146,6 +147,7 @@ api_v1_router.include_router(bioreactor_monod_router, prefix="/chemistry/bioreac
 api_v1_router.include_router(flash_drum_router, prefix="/chemistry/flash-drum", tags=["Flash Drum"])
 api_v1_router.include_router(pipe_flow_router, prefix="/chemistry/pipe-flow", tags=["Pipe Flow"])
 api_v1_router.include_router(gas_compressor_router, prefix="/chemistry/gas-compressor", tags=["Gas Compressor"])
+api_v1_router.include_router(sedimentation_router, prefix="/chemistry/sedimentation", tags=["Sedimentation"])
 api_v1_router.include_router(photochemistry_router, prefix="/chemistry")
 api_v1_router.include_router(microfluidics_router, prefix="/chemistry")
 api_v1_router.include_router(hydrodynamic_electrochemistry_router, prefix="/chemistry")
