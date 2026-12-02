@@ -90,6 +90,7 @@ from services.chemistry.app.api.v1.endpoints.cyclone_separator import router as 
 from services.chemistry.app.api.v1.endpoints.cooling_tower import router as cooling_tower_router
 from services.chemistry.app.api.v1.endpoints.gas_absorption import router as gas_absorption_router
 from services.chemistry.app.api.v1.endpoints.bioreactor_monod import router as bioreactor_monod_router
+from services.chemistry.app.api.v1.endpoints.flash_drum import router as flash_drum_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -140,6 +141,7 @@ api_v1_router.include_router(cyclone_separator_router, prefix="/chemistry/cyclon
 api_v1_router.include_router(cooling_tower_router, prefix="/chemistry/cooling-tower", tags=["Cooling Tower"])
 api_v1_router.include_router(gas_absorption_router, prefix="/chemistry/gas-absorption", tags=["Gas Absorption"])
 api_v1_router.include_router(bioreactor_monod_router, prefix="/chemistry/bioreactor-monod", tags=["Bioreactor Monod"])
+api_v1_router.include_router(flash_drum_router, prefix="/chemistry/flash-drum", tags=["Flash Drum"])
 api_v1_router.include_router(photochemistry_router, prefix="/chemistry")
 api_v1_router.include_router(microfluidics_router, prefix="/chemistry")
 api_v1_router.include_router(hydrodynamic_electrochemistry_router, prefix="/chemistry")
