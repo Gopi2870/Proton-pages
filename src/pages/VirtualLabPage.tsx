@@ -96,6 +96,7 @@ import { OrificeMeterWorkstation } from '../components/chemistry/engineering/Ori
 import { ControlValveWorkstation } from '../components/chemistry/engineering/ControlValveWorkstation';
 import { PipeFrictionWorkstation } from '../components/chemistry/engineering/PipeFrictionWorkstation';
 import { NpshWorkstation } from '../components/chemistry/engineering/NpshWorkstation';
+import { CompressorWorkstation } from '../components/chemistry/engineering/CompressorWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -195,6 +196,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'control-valve'
     | 'pipe-friction'
     | 'npsh-cavitation'
+    | 'compressor'
     | 'npsh'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
@@ -423,6 +425,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #91: Pipe Flow & Colebrook-White Friction'
                   : activeRig === 'npsh-cavitation'
                   ? 'Rig #92: Pump NPSHa & Cavitation Margin'
+                  : activeRig === 'compressor'
+                  ? 'Rig #93: Gas Compressor & Isentropic Efficiency'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1116,6 +1120,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               NPSH Cavitation
             </button>
             <button
+              onClick={() => setActiveRig('compressor')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'compressor'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Compressor
+            </button>
+            <button
               onClick={() => setActiveRig('npsh')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'npsh'
@@ -1476,6 +1490,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               NPSH Cavitation
             </button>
             <button
+              onClick={() => setActiveRig('compressor')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'compressor'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Compressor
+            </button>
+            <button
               onClick={() => setActiveRig('npsh')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'npsh'
@@ -1501,7 +1525,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'npsh-cavitation' ? (
+      {activeRig === 'compressor' ? (
+        <CompressorWorkstation />
+      ) : activeRig === 'npsh-cavitation' ? (
         <NpshWorkstation />
       ) : activeRig === 'pipe-friction' ? (
         <PipeFrictionWorkstation />
