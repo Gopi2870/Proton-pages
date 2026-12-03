@@ -90,6 +90,7 @@ import { FlotationWorkstation } from '../components/chemistry/engineering/Flotat
 import { MsmprWorkstation } from '../components/chemistry/engineering/MsmprWorkstation';
 import { HydrocycloneWorkstation } from '../components/chemistry/engineering/HydrocycloneWorkstation';
 import { BeltConveyorWorkstation } from '../components/chemistry/engineering/BeltConveyorWorkstation';
+import { BallMillWorkstation } from '../components/chemistry/engineering/BallMillWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -183,6 +184,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'msmpr'
     | 'hydrocyclone'
     | 'belt-conveyor'
+    | 'ball-mill'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -398,6 +400,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #85: Hydrocyclone & Plitt Cut-Size'
                   : activeRig === 'belt-conveyor'
                   ? 'Rig #86: Belt Conveyor & CEMA Bulk Transport'
+                  : activeRig === 'ball-mill'
+                  ? 'Rig #87: Ball Mill & Bond Work Index'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1031,6 +1035,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Belt Conveyor
             </button>
             <button
+              onClick={() => setActiveRig('ball-mill')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'ball-mill'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Ball Mill
+            </button>
+            <button
               onClick={() => setActiveRig('gas-absorption')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'gas-absorption'
@@ -1320,6 +1334,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Belt Conveyor
             </button>
+            <button
+              onClick={() => setActiveRig('ball-mill')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'ball-mill'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Ball Mill
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1336,7 +1360,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'belt-conveyor' ? (
+      {activeRig === 'ball-mill' ? (
+        <BallMillWorkstation />
+      ) : activeRig === 'belt-conveyor' ? (
         <BeltConveyorWorkstation />
       ) : activeRig === 'hydrocyclone' ? (
         <HydrocycloneWorkstation />
