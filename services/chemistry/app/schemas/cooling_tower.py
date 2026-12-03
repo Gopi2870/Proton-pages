@@ -1,11 +1,3 @@
-from app.models.cooling_tower import (
-    CoolingTowerRequest,
-    CoolingTowerResponse,
-    MerkelCurvePoint,
-)
+from services.chemistry.app.models.cooling_tower import CoolingTowerRequest, CoolingTowerResponse
 
-__all__ = [
-    "CoolingTowerRequest",
-    "CoolingTowerResponse",
-    "MerkelCurvePoint",
-]
+__all__ = ["CoolingTowerRequest", "CoolingTowerResponse"]

@@ -112,6 +112,7 @@ from services.chemistry.app.api.v1.endpoints.leaching import router as leaching_
 from services.chemistry.app.api.v1.endpoints.rotary_filter import router as rotary_filter_router
 from services.chemistry.app.api.v1.endpoints.cyclone import router as cyclone_router
 from services.chemistry.app.api.v1.endpoints.ergun import router as ergun_router
+from services.chemistry.app.api.v1.endpoints.cooling_tower import router as cooling_tower_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -184,6 +185,7 @@ api_v1_router.include_router(leaching_router, prefix="/chemistry/leaching", tags
 api_v1_router.include_router(rotary_filter_router, prefix="/chemistry/rotary-filter", tags=["Rotary Filter"])
 api_v1_router.include_router(cyclone_router, prefix="/chemistry/cyclone", tags=["Cyclone"])
 api_v1_router.include_router(ergun_router, prefix="/chemistry/ergun", tags=["Ergun"])
+api_v1_router.include_router(cooling_tower_router, prefix="/chemistry/cooling-tower", tags=["Cooling Tower"])
 api_v1_router.include_router(photochemistry_router, prefix="/chemistry")
 api_v1_router.include_router(microfluidics_router, prefix="/chemistry")
 api_v1_router.include_router(hydrodynamic_electrochemistry_router, prefix="/chemistry")

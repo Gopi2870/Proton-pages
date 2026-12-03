@@ -174,6 +174,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'rotary-filter'
     | 'cyclone'
     | 'ergun'
+    | 'merkel-cooling-tower'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -379,6 +380,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #80: Cyclone Separator & Lapple Cut-Size'
                   : activeRig === 'ergun'
                   ? 'Rig #81: Packed-Bed Pressure Drop & Ergun'
+                  : activeRig === 'merkel-cooling-tower'
+                  ? 'Rig #82: Cooling Tower & Merkel NTU'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -962,9 +965,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Cyclone Separator
             </button>
             <button
-              onClick={() => setActiveRig('cooling-tower')}
+              onClick={() => setActiveRig('merkel-cooling-tower')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
-                activeRig === 'cooling-tower'
+                activeRig === 'merkel-cooling-tower'
                   ? 'bg-primary text-on-primary shadow-xs'
                   : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
               }`}
@@ -1211,6 +1214,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Ergun Bed
             </button>
+            <button
+              onClick={() => setActiveRig('merkel-cooling-tower')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'merkel-cooling-tower'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Cooling Tower
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1227,7 +1240,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'ergun' ? (
+      {activeRig === 'merkel-cooling-tower' ? (
+        <CoolingTowerWorkstation />
+      ) : activeRig === 'ergun' ? (
         <ErgunWorkstation />
       ) : activeRig === 'cyclone' ? (
         <CycloneWorkstation />
