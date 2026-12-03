@@ -88,6 +88,7 @@ import { CycloneWorkstation } from '../components/chemistry/engineering/CycloneW
 import { ErgunWorkstation } from '../components/chemistry/engineering/ErgunWorkstation';
 import { FlotationWorkstation } from '../components/chemistry/engineering/FlotationWorkstation';
 import { MsmprWorkstation } from '../components/chemistry/engineering/MsmprWorkstation';
+import { HydrocycloneWorkstation } from '../components/chemistry/engineering/HydrocycloneWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -179,6 +180,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'merkel-cooling-tower'
     | 'flotation'
     | 'msmpr'
+    | 'hydrocyclone'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -390,6 +392,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #83: Froth Flotation & First-Order Kinetics'
                   : activeRig === 'msmpr'
                   ? 'Rig #84: MSMPR Crystallizer & Population Balance'
+                  : activeRig === 'hydrocyclone'
+                  ? 'Rig #85: Hydrocyclone & Plitt Cut-Size'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1003,6 +1007,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               MSMPR
             </button>
             <button
+              onClick={() => setActiveRig('hydrocyclone')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'hydrocyclone'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Hydrocyclone
+            </button>
+            <button
               onClick={() => setActiveRig('gas-absorption')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'gas-absorption'
@@ -1272,6 +1286,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               MSMPR
             </button>
+            <button
+              onClick={() => setActiveRig('hydrocyclone')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'hydrocyclone'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Hydrocyclone
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1288,7 +1312,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'msmpr' ? (
+      {activeRig === 'hydrocyclone' ? (
+        <HydrocycloneWorkstation />
+      ) : activeRig === 'msmpr' ? (
         <MsmprWorkstation />
       ) : activeRig === 'flotation' ? (
         <FlotationWorkstation />
