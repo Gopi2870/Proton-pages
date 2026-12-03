@@ -95,6 +95,7 @@ from services.chemistry.app.api.v1.endpoints.belt_conveyor import router as belt
 from services.chemistry.app.api.v1.endpoints.ball_mill import router as ball_mill_router
 from services.chemistry.app.api.v1.endpoints.centrifugal_pump import router as centrifugal_pump_router
 from services.chemistry.app.api.v1.endpoints.orifice_meter import router as orifice_meter_router
+from services.chemistry.app.api.v1.endpoints.control_valve import router as control_valve_router
 from services.chemistry.app.api.v1.endpoints.gas_absorption import router as gas_absorption_router
 from services.chemistry.app.api.v1.endpoints.bioreactor_monod import router as bioreactor_monod_router
 from services.chemistry.app.api.v1.endpoints.flash_drum import router as flash_drum_router
@@ -127,6 +128,7 @@ from services.chemistry.app.api.v1.endpoints.belt_conveyor import router as belt
 from services.chemistry.app.api.v1.endpoints.ball_mill import router as ball_mill_router
 from services.chemistry.app.api.v1.endpoints.centrifugal_pump import router as centrifugal_pump_router
 from services.chemistry.app.api.v1.endpoints.orifice_meter import router as orifice_meter_router
+from services.chemistry.app.api.v1.endpoints.control_valve import router as control_valve_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -182,6 +184,7 @@ api_v1_router.include_router(belt_conveyor_router, prefix="/chemistry/belt-conve
 api_v1_router.include_router(ball_mill_router, prefix="/chemistry/ball-mill", tags=["Ball Mill"])
 api_v1_router.include_router(centrifugal_pump_router, prefix="/chemistry/centrifugal-pump", tags=["Centrifugal Pump"])
 api_v1_router.include_router(orifice_meter_router, prefix="/chemistry/orifice-meter", tags=["Orifice Meter"])
+api_v1_router.include_router(control_valve_router, prefix="/chemistry/control-valve", tags=["Control Valve"])
 api_v1_router.include_router(gas_absorption_router, prefix="/chemistry/gas-absorption", tags=["Gas Absorption"])
 api_v1_router.include_router(bioreactor_monod_router, prefix="/chemistry/bioreactor-monod", tags=["Bioreactor Monod"])
 api_v1_router.include_router(flash_drum_router, prefix="/chemistry/flash-drum", tags=["Flash Drum"])
@@ -214,6 +217,7 @@ api_v1_router.include_router(belt_conveyor_router, prefix="/chemistry/belt-conve
 api_v1_router.include_router(ball_mill_router, prefix="/chemistry/ball-mill", tags=["Ball Mill"])
 api_v1_router.include_router(centrifugal_pump_router, prefix="/chemistry/centrifugal-pump", tags=["Centrifugal Pump"])
 api_v1_router.include_router(orifice_meter_router, prefix="/chemistry/orifice-meter", tags=["Orifice Meter"])
+api_v1_router.include_router(control_valve_router, prefix="/chemistry/control-valve", tags=["Control Valve"])
 api_v1_router.include_router(photochemistry_router, prefix="/chemistry")
 api_v1_router.include_router(microfluidics_router, prefix="/chemistry")
 api_v1_router.include_router(hydrodynamic_electrochemistry_router, prefix="/chemistry")
