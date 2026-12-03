@@ -98,6 +98,7 @@ import { PipeFrictionWorkstation } from '../components/chemistry/engineering/Pip
 import { NpshWorkstation } from '../components/chemistry/engineering/NpshWorkstation';
 import { CompressorWorkstation } from '../components/chemistry/engineering/CompressorWorkstation';
 import { SteamTurbineWorkstation } from '../components/chemistry/engineering/SteamTurbineWorkstation';
+import { RefrigerationWorkstation } from '../components/chemistry/engineering/RefrigerationWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -199,6 +200,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'npsh-cavitation'
     | 'compressor'
     | 'steam-turbine'
+    | 'refrigeration'
     | 'npsh'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
@@ -431,6 +433,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #93: Gas Compressor & Isentropic Efficiency'
                   : activeRig === 'steam-turbine'
                   ? 'Rig #94: Steam Turbine & Rankine Cycle'
+                  : activeRig === 'refrigeration'
+                  ? 'Rig #95: Vapor-Compression Refrigeration & COP'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1144,6 +1148,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Steam Turbine
             </button>
             <button
+              onClick={() => setActiveRig('refrigeration')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'refrigeration'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Refrigeration
+            </button>
+            <button
               onClick={() => setActiveRig('npsh')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'npsh'
@@ -1524,6 +1538,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Steam Turbine
             </button>
             <button
+              onClick={() => setActiveRig('refrigeration')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'refrigeration'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Refrigeration
+            </button>
+            <button
               onClick={() => setActiveRig('npsh')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'npsh'
@@ -1549,7 +1573,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'steam-turbine' ? (
+      {activeRig === 'refrigeration' ? (
+        <RefrigerationWorkstation />
+      ) : activeRig === 'steam-turbine' ? (
         <SteamTurbineWorkstation />
       ) : activeRig === 'compressor' ? (
         <CompressorWorkstation />
