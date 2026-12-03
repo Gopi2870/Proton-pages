@@ -105,6 +105,7 @@ from services.chemistry.app.api.v1.endpoints.boiler import router as boiler_rout
 from services.chemistry.app.api.v1.endpoints.flare_stack import router as flare_stack_router
 from services.chemistry.app.api.v1.endpoints.scrubber import router as scrubber_router
 from services.chemistry.app.api.v1.endpoints.esp import router as esp_router
+from services.chemistry.app.api.v1.endpoints.baghouse import router as baghouse_router
 from services.chemistry.app.api.v1.endpoints.npsh import router as npsh_router
 from services.chemistry.app.api.v1.endpoints.compressor import router as compressor_router
 from services.chemistry.app.api.v1.endpoints.steam_turbine import router as steam_turbine_router
@@ -113,6 +114,7 @@ from services.chemistry.app.api.v1.endpoints.boiler import router as boiler_rout
 from services.chemistry.app.api.v1.endpoints.flare_stack import router as flare_stack_router
 from services.chemistry.app.api.v1.endpoints.scrubber import router as scrubber_router
 from services.chemistry.app.api.v1.endpoints.esp import router as esp_router
+from services.chemistry.app.api.v1.endpoints.baghouse import router as baghouse_router
 from services.chemistry.app.api.v1.endpoints.gas_absorption import router as gas_absorption_router
 from services.chemistry.app.api.v1.endpoints.bioreactor_monod import router as bioreactor_monod_router
 from services.chemistry.app.api.v1.endpoints.flash_drum import router as flash_drum_router
@@ -155,6 +157,7 @@ from services.chemistry.app.api.v1.endpoints.boiler import router as boiler_rout
 from services.chemistry.app.api.v1.endpoints.flare_stack import router as flare_stack_router
 from services.chemistry.app.api.v1.endpoints.scrubber import router as scrubber_router
 from services.chemistry.app.api.v1.endpoints.esp import router as esp_router
+from services.chemistry.app.api.v1.endpoints.baghouse import router as baghouse_router
 from services.chemistry.app.api.v1.endpoints.npsh import router as npsh_router
 from services.chemistry.app.api.v1.endpoints.compressor import router as compressor_router
 from services.chemistry.app.api.v1.endpoints.steam_turbine import router as steam_turbine_router
@@ -163,6 +166,7 @@ from services.chemistry.app.api.v1.endpoints.boiler import router as boiler_rout
 from services.chemistry.app.api.v1.endpoints.flare_stack import router as flare_stack_router
 from services.chemistry.app.api.v1.endpoints.scrubber import router as scrubber_router
 from services.chemistry.app.api.v1.endpoints.esp import router as esp_router
+from services.chemistry.app.api.v1.endpoints.baghouse import router as baghouse_router
 from services.chemistry.app.api.v1.endpoints.education import router as education_router
 from services.chemistry.app.api.v1.endpoints.quizzes import router as quizzes_router
 from services.chemistry.app.api.v1.endpoints.study_planner import router as study_planner_router
@@ -228,6 +232,7 @@ api_v1_router.include_router(boiler_router, prefix="/chemistry/boiler", tags=["B
 api_v1_router.include_router(flare_stack_router, prefix="/chemistry/flare-stack", tags=["Flare Stack"])
 api_v1_router.include_router(scrubber_router, prefix="/chemistry/scrubber", tags=["Scrubber"])
 api_v1_router.include_router(esp_router, prefix="/chemistry/esp", tags=["ESP"])
+api_v1_router.include_router(baghouse_router, prefix="/chemistry/baghouse", tags=["Baghouse"])
 api_v1_router.include_router(npsh_router, prefix="/chemistry/npsh", tags=["NPSH"])
 api_v1_router.include_router(compressor_router, prefix="/chemistry/compressor", tags=["Compressor"])
 api_v1_router.include_router(steam_turbine_router, prefix="/chemistry/steam-turbine", tags=["Steam Turbine"])
@@ -236,6 +241,7 @@ api_v1_router.include_router(boiler_router, prefix="/chemistry/boiler", tags=["B
 api_v1_router.include_router(flare_stack_router, prefix="/chemistry/flare-stack", tags=["Flare Stack"])
 api_v1_router.include_router(scrubber_router, prefix="/chemistry/scrubber", tags=["Scrubber"])
 api_v1_router.include_router(esp_router, prefix="/chemistry/esp", tags=["ESP"])
+api_v1_router.include_router(baghouse_router, prefix="/chemistry/baghouse", tags=["Baghouse"])
 api_v1_router.include_router(gas_absorption_router, prefix="/chemistry/gas-absorption", tags=["Gas Absorption"])
 api_v1_router.include_router(bioreactor_monod_router, prefix="/chemistry/bioreactor-monod", tags=["Bioreactor Monod"])
 api_v1_router.include_router(flash_drum_router, prefix="/chemistry/flash-drum", tags=["Flash Drum"])
@@ -278,6 +284,7 @@ api_v1_router.include_router(boiler_router, prefix="/chemistry/boiler", tags=["B
 api_v1_router.include_router(flare_stack_router, prefix="/chemistry/flare-stack", tags=["Flare Stack"])
 api_v1_router.include_router(scrubber_router, prefix="/chemistry/scrubber", tags=["Scrubber"])
 api_v1_router.include_router(esp_router, prefix="/chemistry/esp", tags=["ESP"])
+api_v1_router.include_router(baghouse_router, prefix="/chemistry/baghouse", tags=["Baghouse"])
 api_v1_router.include_router(npsh_router, prefix="/chemistry/npsh", tags=["NPSH"])
 api_v1_router.include_router(compressor_router, prefix="/chemistry/compressor", tags=["Compressor"])
 api_v1_router.include_router(steam_turbine_router, prefix="/chemistry/steam-turbine", tags=["Steam Turbine"])
@@ -286,6 +293,7 @@ api_v1_router.include_router(boiler_router, prefix="/chemistry/boiler", tags=["B
 api_v1_router.include_router(flare_stack_router, prefix="/chemistry/flare-stack", tags=["Flare Stack"])
 api_v1_router.include_router(scrubber_router, prefix="/chemistry/scrubber", tags=["Scrubber"])
 api_v1_router.include_router(esp_router, prefix="/chemistry/esp", tags=["ESP"])
+api_v1_router.include_router(baghouse_router, prefix="/chemistry/baghouse", tags=["Baghouse"])
 api_v1_router.include_router(photochemistry_router, prefix="/chemistry")
 api_v1_router.include_router(microfluidics_router, prefix="/chemistry")
 api_v1_router.include_router(hydrodynamic_electrochemistry_router, prefix="/chemistry")
