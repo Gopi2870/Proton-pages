@@ -85,6 +85,7 @@ import { BatchDistillationWorkstation } from '../components/chemistry/engineerin
 import { LeachingWorkstation } from '../components/chemistry/engineering/LeachingWorkstation';
 import { RotaryFilterWorkstation } from '../components/chemistry/engineering/RotaryFilterWorkstation';
 import { CycloneWorkstation } from '../components/chemistry/engineering/CycloneWorkstation';
+import { ErgunWorkstation } from '../components/chemistry/engineering/ErgunWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -172,6 +173,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'leaching'
     | 'rotary-filter'
     | 'cyclone'
+    | 'ergun'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -375,6 +377,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #79: Rotary Vacuum Drum Filter'
                   : activeRig === 'cyclone'
                   ? 'Rig #80: Cyclone Separator & Lapple Cut-Size'
+                  : activeRig === 'ergun'
+                  ? 'Rig #81: Packed-Bed Pressure Drop & Ergun'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1197,6 +1201,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Cyclone
             </button>
+            <button
+              onClick={() => setActiveRig('ergun')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'ergun'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Ergun Bed
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1213,7 +1227,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'cyclone' ? (
+      {activeRig === 'ergun' ? (
+        <ErgunWorkstation />
+      ) : activeRig === 'cyclone' ? (
         <CycloneWorkstation />
       ) : activeRig === 'rotary-filter' ? (
         <RotaryFilterWorkstation />
