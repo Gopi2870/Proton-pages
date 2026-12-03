@@ -95,6 +95,7 @@ import { CentrifugalPumpWorkstation } from '../components/chemistry/engineering/
 import { OrificeMeterWorkstation } from '../components/chemistry/engineering/OrificeMeterWorkstation';
 import { ControlValveWorkstation } from '../components/chemistry/engineering/ControlValveWorkstation';
 import { PipeFrictionWorkstation } from '../components/chemistry/engineering/PipeFrictionWorkstation';
+import { NpshWorkstation } from '../components/chemistry/engineering/NpshWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -193,6 +194,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'orifice-meter'
     | 'control-valve'
     | 'pipe-friction'
+    | 'npsh-cavitation'
+    | 'npsh'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -418,6 +421,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #90: Control Valve Sizing (Cv)'
                   : activeRig === 'pipe-friction'
                   ? 'Rig #91: Pipe Flow & Colebrook-White Friction'
+                  : activeRig === 'npsh-cavitation'
+                  ? 'Rig #92: Pump NPSHa & Cavitation Margin'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1101,6 +1106,26 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Pipe Friction
             </button>
             <button
+              onClick={() => setActiveRig('npsh-cavitation')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'npsh-cavitation'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              NPSH Cavitation
+            </button>
+            <button
+              onClick={() => setActiveRig('npsh')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'npsh'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              NPSHa
+            </button>
+            <button
               onClick={() => setActiveRig('gas-absorption')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'gas-absorption'
@@ -1440,6 +1465,26 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Pipe Friction
             </button>
+            <button
+              onClick={() => setActiveRig('npsh-cavitation')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'npsh-cavitation'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              NPSH Cavitation
+            </button>
+            <button
+              onClick={() => setActiveRig('npsh')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'npsh'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              NPSHa
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1456,7 +1501,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'pipe-friction' ? (
+      {activeRig === 'npsh-cavitation' ? (
+        <NpshWorkstation />
+      ) : activeRig === 'pipe-friction' ? (
         <PipeFrictionWorkstation />
       ) : activeRig === 'control-valve' ? (
         <ControlValveWorkstation />
