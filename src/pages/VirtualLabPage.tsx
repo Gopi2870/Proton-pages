@@ -103,6 +103,7 @@ import { BoilerWorkstation } from '../components/chemistry/engineering/BoilerWor
 import { FlareStackWorkstation } from '../components/chemistry/engineering/FlareStackWorkstation';
 import { ScrubberWorkstation } from '../components/chemistry/engineering/ScrubberWorkstation';
 import { EspWorkstation } from '../components/chemistry/engineering/EspWorkstation';
+import { BaghouseWorkstation } from '../components/chemistry/engineering/BaghouseWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -209,6 +210,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'flare-stack'
     | 'scrubber'
     | 'esp'
+    | 'baghouse'
     | 'npsh'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
@@ -451,6 +453,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #98: Venturi Wet Scrubber & Collection'
                   : activeRig === 'esp'
                   ? 'Rig #99: Electrostatic Precipitator (ESP)'
+                  : activeRig === 'baghouse'
+                  ? 'Rig #100: Baghouse Fabric Filter & Air-to-Cloth'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1214,6 +1218,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               ESP Precipitator
             </button>
             <button
+              onClick={() => setActiveRig('baghouse')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'baghouse'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Baghouse Filter
+            </button>
+            <button
               onClick={() => setActiveRig('npsh')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'npsh'
@@ -1644,6 +1658,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               ESP Precipitator
             </button>
             <button
+              onClick={() => setActiveRig('baghouse')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'baghouse'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Baghouse Filter
+            </button>
+            <button
               onClick={() => setActiveRig('npsh')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'npsh'
@@ -1669,7 +1693,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'esp' ? (
+      {activeRig === 'baghouse' ? (
+        <BaghouseWorkstation />
+      ) : activeRig === 'esp' ? (
         <EspWorkstation />
       ) : activeRig === 'scrubber' ? (
         <ScrubberWorkstation />
