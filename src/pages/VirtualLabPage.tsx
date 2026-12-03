@@ -87,6 +87,7 @@ import { RotaryFilterWorkstation } from '../components/chemistry/engineering/Rot
 import { CycloneWorkstation } from '../components/chemistry/engineering/CycloneWorkstation';
 import { ErgunWorkstation } from '../components/chemistry/engineering/ErgunWorkstation';
 import { FlotationWorkstation } from '../components/chemistry/engineering/FlotationWorkstation';
+import { MsmprWorkstation } from '../components/chemistry/engineering/MsmprWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -177,6 +178,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'ergun'
     | 'merkel-cooling-tower'
     | 'flotation'
+    | 'msmpr'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -386,6 +388,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #82: Cooling Tower & Merkel NTU'
                   : activeRig === 'flotation'
                   ? 'Rig #83: Froth Flotation & First-Order Kinetics'
+                  : activeRig === 'msmpr'
+                  ? 'Rig #84: MSMPR Crystallizer & Population Balance'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -989,6 +993,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Flotation
             </button>
             <button
+              onClick={() => setActiveRig('msmpr')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'msmpr'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              MSMPR
+            </button>
+            <button
               onClick={() => setActiveRig('gas-absorption')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'gas-absorption'
@@ -1248,6 +1262,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Flotation
             </button>
+            <button
+              onClick={() => setActiveRig('msmpr')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'msmpr'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              MSMPR
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1264,7 +1288,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'flotation' ? (
+      {activeRig === 'msmpr' ? (
+        <MsmprWorkstation />
+      ) : activeRig === 'flotation' ? (
         <FlotationWorkstation />
       ) : activeRig === 'merkel-cooling-tower' ? (
         <CoolingTowerWorkstation />
