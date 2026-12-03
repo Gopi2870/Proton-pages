@@ -100,6 +100,7 @@ import { CompressorWorkstation } from '../components/chemistry/engineering/Compr
 import { SteamTurbineWorkstation } from '../components/chemistry/engineering/SteamTurbineWorkstation';
 import { RefrigerationWorkstation } from '../components/chemistry/engineering/RefrigerationWorkstation';
 import { BoilerWorkstation } from '../components/chemistry/engineering/BoilerWorkstation';
+import { FlareStackWorkstation } from '../components/chemistry/engineering/FlareStackWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -203,6 +204,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'steam-turbine'
     | 'refrigeration'
     | 'boiler'
+    | 'flare-stack'
     | 'npsh'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
@@ -439,6 +441,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #95: Vapor-Compression Refrigeration & COP'
                   : activeRig === 'boiler'
                   ? 'Rig #96: Steam Boiler Efficiency & ASME Heat-Loss'
+                  : activeRig === 'flare-stack'
+                  ? 'Rig #97: Flare Stack Radiation & API 521'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1172,6 +1176,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Boiler Efficiency
             </button>
             <button
+              onClick={() => setActiveRig('flare-stack')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'flare-stack'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Flare Stack
+            </button>
+            <button
               onClick={() => setActiveRig('npsh')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'npsh'
@@ -1572,6 +1586,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Boiler Efficiency
             </button>
             <button
+              onClick={() => setActiveRig('flare-stack')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'flare-stack'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Flare Stack
+            </button>
+            <button
               onClick={() => setActiveRig('npsh')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'npsh'
@@ -1597,7 +1621,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'boiler' ? (
+      {activeRig === 'flare-stack' ? (
+        <FlareStackWorkstation />
+      ) : activeRig === 'boiler' ? (
         <BoilerWorkstation />
       ) : activeRig === 'refrigeration' ? (
         <RefrigerationWorkstation />
