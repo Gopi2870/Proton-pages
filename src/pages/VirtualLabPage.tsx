@@ -89,6 +89,7 @@ import { ErgunWorkstation } from '../components/chemistry/engineering/ErgunWorks
 import { FlotationWorkstation } from '../components/chemistry/engineering/FlotationWorkstation';
 import { MsmprWorkstation } from '../components/chemistry/engineering/MsmprWorkstation';
 import { HydrocycloneWorkstation } from '../components/chemistry/engineering/HydrocycloneWorkstation';
+import { BeltConveyorWorkstation } from '../components/chemistry/engineering/BeltConveyorWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -181,6 +182,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'flotation'
     | 'msmpr'
     | 'hydrocyclone'
+    | 'belt-conveyor'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -394,6 +396,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #84: MSMPR Crystallizer & Population Balance'
                   : activeRig === 'hydrocyclone'
                   ? 'Rig #85: Hydrocyclone & Plitt Cut-Size'
+                  : activeRig === 'belt-conveyor'
+                  ? 'Rig #86: Belt Conveyor & CEMA Bulk Transport'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1017,6 +1021,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Hydrocyclone
             </button>
             <button
+              onClick={() => setActiveRig('belt-conveyor')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'belt-conveyor'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Belt Conveyor
+            </button>
+            <button
               onClick={() => setActiveRig('gas-absorption')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'gas-absorption'
@@ -1296,6 +1310,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Hydrocyclone
             </button>
+            <button
+              onClick={() => setActiveRig('belt-conveyor')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'belt-conveyor'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Belt Conveyor
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1312,7 +1336,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'hydrocyclone' ? (
+      {activeRig === 'belt-conveyor' ? (
+        <BeltConveyorWorkstation />
+      ) : activeRig === 'hydrocyclone' ? (
         <HydrocycloneWorkstation />
       ) : activeRig === 'msmpr' ? (
         <MsmprWorkstation />
