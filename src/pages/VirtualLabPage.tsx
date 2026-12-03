@@ -94,6 +94,7 @@ import { BallMillWorkstation } from '../components/chemistry/engineering/BallMil
 import { CentrifugalPumpWorkstation } from '../components/chemistry/engineering/CentrifugalPumpWorkstation';
 import { OrificeMeterWorkstation } from '../components/chemistry/engineering/OrificeMeterWorkstation';
 import { ControlValveWorkstation } from '../components/chemistry/engineering/ControlValveWorkstation';
+import { PipeFrictionWorkstation } from '../components/chemistry/engineering/PipeFrictionWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -191,6 +192,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'centrifugal-pump'
     | 'orifice-meter'
     | 'control-valve'
+    | 'pipe-friction'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
   const [session, setSession] = useState<TitrationSession>(() =>
@@ -414,6 +416,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #89: Orifice & Venturi Flow Meter'
                   : activeRig === 'control-valve'
                   ? 'Rig #90: Control Valve Sizing (Cv)'
+                  : activeRig === 'pipe-friction'
+                  ? 'Rig #91: Pipe Flow & Colebrook-White Friction'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1087,6 +1091,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Control Valve
             </button>
             <button
+              onClick={() => setActiveRig('pipe-friction')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'pipe-friction'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Pipe Friction
+            </button>
+            <button
               onClick={() => setActiveRig('gas-absorption')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'gas-absorption'
@@ -1416,6 +1430,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
             >
               Control Valve
             </button>
+            <button
+              onClick={() => setActiveRig('pipe-friction')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'pipe-friction'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Pipe Friction
+            </button>
           </div>
 
           {activeRig === 'titration' && (
@@ -1432,7 +1456,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'control-valve' ? (
+      {activeRig === 'pipe-friction' ? (
+        <PipeFrictionWorkstation />
+      ) : activeRig === 'control-valve' ? (
         <ControlValveWorkstation />
       ) : activeRig === 'orifice-meter' ? (
         <OrificeMeterWorkstation />
