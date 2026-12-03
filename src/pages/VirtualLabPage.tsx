@@ -101,6 +101,7 @@ import { SteamTurbineWorkstation } from '../components/chemistry/engineering/Ste
 import { RefrigerationWorkstation } from '../components/chemistry/engineering/RefrigerationWorkstation';
 import { BoilerWorkstation } from '../components/chemistry/engineering/BoilerWorkstation';
 import { FlareStackWorkstation } from '../components/chemistry/engineering/FlareStackWorkstation';
+import { ScrubberWorkstation } from '../components/chemistry/engineering/ScrubberWorkstation';
 
 interface VirtualLabPageProps {
   onAskAi: (prompt: string) => void;
@@ -205,6 +206,7 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
     | 'refrigeration'
     | 'boiler'
     | 'flare-stack'
+    | 'scrubber'
     | 'npsh'
   >('titration');
   const [reagents] = useState<LabReagent[]>(LAB_REAGENTS);
@@ -443,6 +445,8 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
                   ? 'Rig #96: Steam Boiler Efficiency & ASME Heat-Loss'
                   : activeRig === 'flare-stack'
                   ? 'Rig #97: Flare Stack Radiation & API 521'
+                  : activeRig === 'scrubber'
+                  ? 'Rig #98: Venturi Wet Scrubber & Collection'
                   : 'Rig #16: Electroanalytical Stripping & RDE Hydrodynamics'}
               </span>
             </div>
@@ -1186,6 +1190,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Flare Stack
             </button>
             <button
+              onClick={() => setActiveRig('scrubber')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'scrubber'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Venturi Scrubber
+            </button>
+            <button
               onClick={() => setActiveRig('npsh')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'npsh'
@@ -1596,6 +1610,16 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
               Flare Stack
             </button>
             <button
+              onClick={() => setActiveRig('scrubber')}
+              className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
+                activeRig === 'scrubber'
+                  ? 'bg-primary text-on-primary shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              Venturi Scrubber
+            </button>
+            <button
               onClick={() => setActiveRig('npsh')}
               className={`px-3 py-1.5 rounded-lg text-label-md font-label-md transition-colors ${
                 activeRig === 'npsh'
@@ -1621,7 +1645,9 @@ export const VirtualLabPage: React.FC<VirtualLabPageProps> = ({ onAskAi }) => {
       </div>
 
       {/* Main Laboratory Rig Viewport */}
-      {activeRig === 'flare-stack' ? (
+      {activeRig === 'scrubber' ? (
+        <ScrubberWorkstation />
+      ) : activeRig === 'flare-stack' ? (
         <FlareStackWorkstation />
       ) : activeRig === 'boiler' ? (
         <BoilerWorkstation />
